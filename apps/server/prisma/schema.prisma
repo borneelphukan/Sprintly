@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model JobSeeker {
+  id              Int      @id @default(autoincrement())
+  email           String   @unique
+  password        String
+  first_name      String
+  last_name       String
+  phone_number    String?  @db.VarChar(30)
+  profile_picture String?
+  address_line_1  String?
+  address_line_2  String?
+  city            String?
+  pin_code        String?  @db.VarChar(10)
+  cv              String?
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt
+
+  @@map("job_seeker")
+}
+
+model JobProvider {
+  id             Int      @id @default(autoincrement())
+  company_name   String
+  address_line_1 String
+  address_line_2 String?
+  city           String
+  pin_code       String   @db.VarChar(6)
+  email          String   @unique
+  first_name     String   @db.VarChar(24)
+  last_name      String   @db.VarChar(24)
+  phone_number   String   @db.VarChar(10)
+  password       String
+  created_at     DateTime @default(now())
+  updated_at     DateTime @updatedAt
+
+  @@map("job_provider")
+}
+
+model PasswordReset {
+  id         Int      @id @default(autoincrement())
+  email      String   @unique
+  token      String
+  expires_at DateTime
+
+  @@map("password_resets")
+}

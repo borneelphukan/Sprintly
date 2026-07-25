@@ -1,5 +1,5 @@
 import { type ComponentType, type ReactNode } from "react";
-import { Icon, type IconType } from "../icon/icon.tsx";
+import { Icon, type IconType } from "../icon.tsx";
 import {
   useSidebar,
   Sidebar as RootSidebar,
@@ -20,10 +20,10 @@ import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "../collapsible/collapsible.tsx";
+} from "../collapsible.tsx";
 import { cn } from "../../utils.ts";
 import logo from "../../assets/images/pactos_icon.svg";
-import { useLinkComponent } from "../linkComponent/linkComponent.tsx";
+import { useLinkComponent } from "../linkComponent.tsx";
 
 /**
  * @interface Link
