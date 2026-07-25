@@ -7,12 +7,11 @@ import {
 } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { CreateJobProviderDto, UpdateJobProviderDto } from './job_provider.dto';
-import pool from '@/config/database';
+import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class JobProviderService {
-  private jobProviderFields =
-    'id, company_name, address_line_1, address_line_2, city, pin_code, email, first_name, last_name, phone_number, created_at, updated_at';
+  constructor(private readonly prisma: PrismaService) {}
 
   async create(createJobProviderDto: CreateJobProviderDto) {
     const {
@@ -34,34 +33,39 @@ export class JobProviderService {
 
     try {
       const hashedPassword = await bcrypt.hash(password, 10);
-      const result = await pool.query(
-        `INSERT INTO job_provider(
-          company_name, address_line_1, address_line_2, city, pin_code, 
-          email, first_name, last_name, phone_number, password
-        ) VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) 
-        RETURNING ${this.jobProviderFields}`,
-        [
+      const result = await this.prisma.jobProvider.create({
+        data: {
           company_name,
           address_line_1,
-          address_line_2 || null,
+          address_line_2: address_line_2 || null,
           city,
           pin_code,
           email,
           first_name,
           last_name,
           phone_number,
-          hashedPassword,
-        ],
-      );
+          password: hashedPassword,
+        },
+        select: {
+          id: true,
+          company_name: true,
+          address_line_1: true,
+          address_line_2: true,
+          city: true,
+          pin_code: true,
+          email: true,
+          first_name: true,
+          last_name: true,
+          phone_number: true,
+          created_at: true,
+          updated_at: true,
+        },
+      });
 
-      if (!result.rows[0]) {
-        throw new InternalServerErrorException('Job provider creation failed');
-      }
-
-      return result.rows[0];
+      return result;
     } catch (error) {
       console.error('Database Error:', error);
-      if (error.code === '23505') {
+      if (error.code === 'P2002') {
         throw new ConflictException('Email already exists');
       }
       throw new InternalServerErrorException('Failed to create job provider');
@@ -69,18 +73,43 @@ export class JobProviderService {
   }
 
   async findAll() {
-    return (
-      await pool.query(`SELECT ${this.jobProviderFields} FROM job_provider`)
-    ).rows;
+    return this.prisma.jobProvider.findMany({
+      select: {
+        id: true,
+        company_name: true,
+        address_line_1: true,
+        address_line_2: true,
+        city: true,
+        pin_code: true,
+        email: true,
+        first_name: true,
+        last_name: true,
+        phone_number: true,
+        created_at: true,
+        updated_at: true,
+      },
+    });
   }
 
   async findOne(id: number) {
-    const jobProvider = (
-      await pool.query(
-        `SELECT ${this.jobProviderFields} FROM job_provider WHERE id = $1`,
-        [id],
-      )
-    ).rows[0];
+    const jobProvider = await this.prisma.jobProvider.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        company_name: true,
+        address_line_1: true,
+        address_line_2: true,
+        city: true,
+        pin_code: true,
+        email: true,
+        first_name: true,
+        last_name: true,
+        phone_number: true,
+        created_at: true,
+        updated_at: true,
+      },
+    });
+
     if (!jobProvider)
       throw new NotFoundException(`Job provider with ID ${id} not found`);
     return jobProvider;
@@ -100,53 +129,67 @@ export class JobProviderService {
     } = updateJobProviderDto;
 
     try {
-      const result = await pool.query(
-        `UPDATE job_provider SET 
-          company_name = COALESCE($1, company_name),
-          address_line_1 = COALESCE($2, address_line_1),
-          address_line_2 = COALESCE($3, address_line_2),
-          city = COALESCE($4, city),
-          pin_code = COALESCE($5, pin_code),
-          email = COALESCE($6, email),
-          first_name = COALESCE($7, first_name),
-          last_name = COALESCE($8, last_name),
-          phone_number = COALESCE($9, phone_number),
-          updated_at = NOW()
-        WHERE id = $10 RETURNING ${this.jobProviderFields}`,
-        [
-          company_name,
-          address_line_1,
-          address_line_2,
-          city,
-          pin_code,
-          email,
-          first_name,
-          last_name,
-          phone_number,
-          id,
-        ],
-      );
-      if (!result.rows[0])
-        throw new NotFoundException(`Job provider with ID ${id} not found`);
-      return result.rows[0];
+      const result = await this.prisma.jobProvider.update({
+        where: { id },
+        data: {
+          company_name: company_name ?? undefined,
+          address_line_1: address_line_1 ?? undefined,
+          address_line_2: address_line_2 ?? undefined,
+          city: city ?? undefined,
+          pin_code: pin_code ?? undefined,
+          email: email ?? undefined,
+          first_name: first_name ?? undefined,
+          last_name: last_name ?? undefined,
+          phone_number: phone_number ?? undefined,
+        },
+        select: {
+          id: true,
+          company_name: true,
+          address_line_1: true,
+          address_line_2: true,
+          city: true,
+          pin_code: true,
+          email: true,
+          first_name: true,
+          last_name: true,
+          phone_number: true,
+          created_at: true,
+          updated_at: true,
+        },
+      });
+      return result;
     } catch (error) {
-      if (error.code === '23505')
+      if (error.code === 'P2002')
         throw new ConflictException('Email already exists.');
+      if (error.code === 'P2025')
+        throw new NotFoundException(`Job provider with ID ${id} not found`);
       console.error('Error updating job provider:', error);
       throw new InternalServerErrorException('Failed to update job provider.');
     }
   }
 
   async remove(id: number) {
-    const result = await pool.query(
-      `DELETE FROM job_provider WHERE id = $1 RETURNING ${this.jobProviderFields.replace(
-        /, created_at, updated_at/g,
-        '',
-      )}`,
-      [id],
-    );
-    if (!result.rows[0])
-      throw new NotFoundException(`Job provider with ID ${id} not found`);
-    return result.rows[0];
+    try {
+      const result = await this.prisma.jobProvider.delete({
+        where: { id },
+        select: {
+          id: true,
+          company_name: true,
+          address_line_1: true,
+          address_line_2: true,
+          city: true,
+          pin_code: true,
+          email: true,
+          first_name: true,
+          last_name: true,
+          phone_number: true,
+        },
+      });
+      return result;
+    } catch (error) {
+      if (error.code === 'P2025')
+        throw new NotFoundException(`Job provider with ID ${id} not found`);
+      throw new InternalServerErrorException('Failed to delete job provider.');
+    }
   }
 }

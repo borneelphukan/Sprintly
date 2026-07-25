@@ -31,42 +31,30 @@ type OtherLink = {
   icon: any;
 };
 
-const mockUserData: UserSettings = {
-  firstName: "Borneel Bikash",
-  lastName: "Phukan",
-  country: "Germany",
-  email: "borneelphukan@gmail.com",
-  phoneCode: "+49",
-  phoneNumber: "17671259396",
-  linkedin: "https://www.linkedin.com/in/borneelphukan/",
-  github: "https://github.com/borneelphukan",
-  avatar: `https://ui-avatars.com/api/?name=Borneel+Phukan&size=128&background=f1f5f9&color=0f172a`,
+const defaultUserSettings: UserSettings = {
+  firstName: "",
+  lastName: "",
+  country: "",
+  email: "",
+  phoneCode: "",
+  phoneNumber: "",
+  linkedin: "",
+  github: "",
+  avatar: null,
 };
 
-const initialLinks: OtherLink[] = [
-  {
-    id: 1,
-    label: "Portfolio",
-    url: "https://borneelphukan.com/Portfolio",
-    icon: faGlobe,
-  },
-  {
-    id: 2,
-    label: "Personal website",
-    url: "https://borneelphukan.com/",
-    icon: faLink,
-  },
-];
+const defaultLinks: OtherLink[] = [];
 
 const countries = ["Germany", "United States", "United Kingdom", "India"];
 const phoneCodes = ["+49", "+1", "+44", "+91"];
 
 const ProfileSettingsPage = () => {
-  const [formData, setFormData] = useState<UserSettings>(mockUserData);
-  const [initialData, setInitialData] = useState<UserSettings>(mockUserData);
-  const [otherLinks, setOtherLinks] = useState<OtherLink[]>(initialLinks);
+  const [formData, setFormData] = useState<UserSettings>(defaultUserSettings);
+  const [initialData, setInitialData] =
+    useState<UserSettings>(defaultUserSettings);
+  const [otherLinks, setOtherLinks] = useState<OtherLink[]>(defaultLinks);
   const [initialOtherLinks, setInitialOtherLinks] =
-    useState<OtherLink[]>(initialLinks);
+    useState<OtherLink[]>(defaultLinks);
   const [isDirty, setIsDirty] = useState(false);
 
   useEffect(() => {
@@ -127,11 +115,30 @@ const ProfileSettingsPage = () => {
           </h2>
           <div className="space-y-6">
             <div className="flex items-center space-x-4">
-              <img
-                src={formData.avatar || ""}
-                alt="Avatar"
-                className="h-16 w-16 rounded-full"
-              />
+              {formData.avatar ? (
+                <img
+                  src={formData.avatar}
+                  alt="Avatar"
+                  className="h-16 w-16 rounded-full object-cover"
+                />
+              ) : (
+                <div className="h-16 w-16 rounded-full bg-gray-200 flex items-center justify-center">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    strokeWidth="1.5"
+                    stroke="currentColor"
+                    className="w-8 h-8 text-gray-400"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"
+                    />
+                  </svg>
+                </div>
+              )}
               <Button text="Upload Avatar" style="secondary" />
               <button type="button">
                 <FontAwesomeIcon
@@ -150,12 +157,14 @@ const ProfileSettingsPage = () => {
                 id="firstName"
                 value={formData.firstName}
                 onChange={handleFieldChange("firstName")}
+                placeholder="First name"
               />
               <TextField
                 label="Last name"
                 id="lastName"
                 value={formData.lastName}
                 onChange={handleFieldChange("lastName")}
+                placeholder="Last name"
               />
             </div>
 
@@ -164,6 +173,7 @@ const ProfileSettingsPage = () => {
               items={countries}
               selected={formData.country}
               onSelect={handleDropdownSelect("country")}
+              placeholder="Select city"
             />
 
             <TextField
@@ -173,6 +183,7 @@ const ProfileSettingsPage = () => {
               value={formData.email}
               onChange={() => {}}
               isReadOnly
+              placeholder="Email address"
               inputClassName="bg-gray-400 cursor-not-allowed"
             />
 
@@ -188,11 +199,14 @@ const ProfileSettingsPage = () => {
                   items={phoneCodes}
                   selected={formData.phoneCode}
                   onSelect={handleDropdownSelect("phoneCode")}
+                  placeholder="Code"
+                  width="100px"
                 />
                 <TextField
                   id="phoneNumber"
                   value={formData.phoneNumber}
                   onChange={handleFieldChange("phoneNumber")}
+                  placeholder="Phone number"
                   className="flex-1"
                 />
               </div>
@@ -210,6 +224,7 @@ const ProfileSettingsPage = () => {
               id="linkedin"
               value={formData.linkedin}
               onChange={handleFieldChange("linkedin")}
+              placeholder="LinkedIn profile URL"
               icon={
                 <FontAwesomeIcon
                   icon={faLinkedin}
@@ -222,6 +237,7 @@ const ProfileSettingsPage = () => {
               id="github"
               value={formData.github}
               onChange={handleFieldChange("github")}
+              placeholder="GitHub profile URL"
               icon={
                 <FontAwesomeIcon
                   icon={faGithub}
@@ -244,6 +260,7 @@ const ProfileSettingsPage = () => {
                   id={`link-${link.id}`}
                   value={link.url}
                   onChange={(value) => handleLinkChange(link.id, value)}
+                  placeholder="Enter URL"
                   icon={
                     <FontAwesomeIcon
                       icon={link.icon}
