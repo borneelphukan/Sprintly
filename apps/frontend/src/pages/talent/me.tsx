@@ -194,7 +194,7 @@ const Profile = () => {
               )}
 
               <div className="space-y-4">
-                <h2 className="text-lg font-semibold text-gray-500">Details</h2>
+                <h2 className="text-lg font-semibold text-dark">Details</h2>
                 <div className="bg-white rounded-lg border border-gray-400">
                   <div className="p-4 border-b border-gray-400">
                     <p className="text-xs text-gray-500">Email</p>

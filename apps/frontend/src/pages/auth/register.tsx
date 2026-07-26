@@ -60,7 +60,7 @@ export default function RegisterPage() {
       };
 
       console.log("Registering with data:", payload);
-      const response = await axiosInstance.post("/auth/register", payload);
+      const response = await axiosInstance.post("/auth/register/job-seeker", payload);
       console.log("Registration response:", response);
 
       if (response.status === 201 || response.status === 200) {

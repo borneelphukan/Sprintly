@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import pool from '@/config/database';
+import { PrismaService } from '../prisma/prisma.service';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
 import * as fs from 'fs';
@@ -18,6 +18,8 @@ export class PasswordService {
       pass: process.env.EMAIL_PASS,
     },
   });
+
+  constructor(private readonly prisma: PrismaService) {}
 
   private generateEmailHTML(
     templateName: string,
@@ -45,11 +47,12 @@ export class PasswordService {
       return { status: 400, data: { error: 'Email is required' } };
     }
     try {
-      const userRes = await pool.query(
-        'SELECT first_name FROM job_seeker WHERE email = $1',
-        [email],
-      );
-      if (userRes.rows.length === 0) {
+      const user = await this.prisma.jobSeeker.findUnique({
+        where: { email },
+        select: { first_name: true },
+      });
+
+      if (!user) {
         return {
           status: 200,
           data: {
@@ -58,13 +61,13 @@ export class PasswordService {
           },
         };
       }
-      const { first_name } = userRes.rows[0];
+
       const resetToken = await this.createAndStoreResetToken(email);
 
       const resetLink = `${process.env.FRONTEND_URL}/reset_password?token=${resetToken}&email=${encodeURIComponent(email)}`;
       const emailHTML = this.generateEmailHTML('resetPasswordEmail', {
         resetLink,
-        firstName: first_name,
+        firstName: user.first_name,
       });
 
       await this.transporter.sendMail({
@@ -91,11 +94,12 @@ export class PasswordService {
       return { status: 400, data: { error: 'Email is required' } };
     }
     try {
-      const userRes = await pool.query(
-        'SELECT first_name, company_name FROM job_provider WHERE email = $1',
-        [email],
-      );
-      if (userRes.rows.length === 0) {
+      const user = await this.prisma.jobProvider.findUnique({
+        where: { email },
+        select: { first_name: true, company_name: true },
+      });
+
+      if (!user) {
         return {
           status: 200,
           data: {
@@ -104,14 +108,14 @@ export class PasswordService {
           },
         };
       }
-      const { first_name, company_name } = userRes.rows[0];
+
       const resetToken = await this.createAndStoreResetToken(email);
 
       const resetLink = `${process.env.FRONTEND_URL}/auth/reset_password_company?token=${resetToken}&email=${encodeURIComponent(email)}`;
       const emailHTML = this.generateEmailHTML('resetPasswordEmailProvider', {
         resetLink,
-        firstName: first_name,
-        companyName: company_name,
+        firstName: user.first_name,
+        companyName: user.company_name,
       });
 
       await this.transporter.sendMail({
@@ -136,15 +140,14 @@ export class PasswordService {
   private async createAndStoreResetToken(email: string): Promise<string> {
     const resetToken = crypto.randomBytes(32).toString('hex');
     const hashedToken = await bcrypt.hash(resetToken, 10);
-    const expiresAt = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
+    const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
 
-    await pool.query(
-      `INSERT INTO password_resets (email, token, expires_at)
-       VALUES ($1, $2, $3)
-       ON CONFLICT (email)
-       DO UPDATE SET token = $2, expires_at = $3`,
-      [email, hashedToken, expiresAt],
-    );
+    await this.prisma.passwordReset.upsert({
+      where: { email },
+      update: { token: hashedToken, expires_at: expiresAt },
+      create: { email, token: hashedToken, expires_at: expiresAt },
+    });
+
     return resetToken;
   }
 
@@ -157,32 +160,45 @@ export class PasswordService {
       return { status: 400, data: { error: 'Invalid request' } };
     }
     try {
-      const resetRecord = await pool.query(
-        'SELECT * FROM password_resets WHERE email = $1',
-        [email],
-      );
-      if (resetRecord.rows.length === 0) {
+      const resetRecord = await this.prisma.passwordReset.findUnique({
+        where: { email },
+      });
+
+      if (!resetRecord) {
         return { status: 400, data: { error: 'Invalid or expired token' } };
       }
-      const { token: storedToken, expires_at } = resetRecord.rows[0];
-      if (new Date() > new Date(expires_at)) {
+
+      if (new Date() > new Date(resetRecord.expires_at)) {
         return { status: 400, data: { error: 'Token expired' } };
       }
-      if (!(await bcrypt.compare(token, storedToken))) {
+
+      if (!(await bcrypt.compare(token, resetRecord.token))) {
         return { status: 400, data: { error: 'Invalid token' } };
       }
 
       const hashedNewPassword = await bcrypt.hash(newPassword, 10);
-      const updateResult = await pool.query(
-        `UPDATE ${tableName} SET password = $1 WHERE email = $2`,
-        [hashedNewPassword, email],
-      );
 
-      if (updateResult.rowCount === 0) {
+      let updateCount: number;
+
+      if (tableName === 'job_seeker') {
+        const result = await this.prisma.jobSeeker.updateMany({
+          where: { email },
+          data: { password: hashedNewPassword },
+        });
+        updateCount = result.count;
+      } else {
+        const result = await this.prisma.jobProvider.updateMany({
+          where: { email },
+          data: { password: hashedNewPassword },
+        });
+        updateCount = result.count;
+      }
+
+      if (updateCount === 0) {
         return { status: 404, data: { error: 'User not found' } };
       }
 
-      await pool.query('DELETE FROM password_resets WHERE email = $1', [email]);
+      await this.prisma.passwordReset.delete({ where: { email } });
       return { status: 200, data: { message: 'Password successfully reset' } };
     } catch (error) {
       console.error(`Error in reset password (${tableName}):`, error);
