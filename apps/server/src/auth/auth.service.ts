@@ -10,12 +10,11 @@ import { CreateJobSeekerDto } from '../job_seeker/job_seeker.dto';
 import { JobSeekerService } from '../job_seeker/job_seeker.service';
 import { CreateJobProviderDto } from '../job_provider/job_provider.dto';
 import { JobProviderService } from '../job_provider/job_provider.service';
-import { PrismaService } from '../prisma/prisma.service';
+import pool from '@/config/database';
 
 @Injectable()
 export class AuthService {
   constructor(
-    private readonly prisma: PrismaService,
     private readonly jobSeekerService: JobSeekerService,
     private readonly jobProviderService: JobProviderService,
   ) {}
@@ -45,9 +44,11 @@ export class AuthService {
   }
 
   async loginJobSeeker(email: string, password: string) {
-    const user = await this.prisma.jobSeeker.findUnique({
-      where: { email },
-    });
+    const result = await pool.query(
+      'SELECT * FROM job_seeker WHERE email = $1',
+      [email],
+    );
+    const user = result.rows[0];
 
     if (!user || !(await bcrypt.compare(password, user.password))) {
       throw new UnauthorizedException('Invalid credentials');
@@ -70,9 +71,11 @@ export class AuthService {
   }
 
   async loginJobProvider(email: string, password: string) {
-    const user = await this.prisma.jobProvider.findUnique({
-      where: { email },
-    });
+    const result = await pool.query(
+      'SELECT * FROM job_provider WHERE email = $1',
+      [email],
+    );
+    const user = result.rows[0];
 
     if (!user || !(await bcrypt.compare(password, user.password))) {
       throw new UnauthorizedException('Invalid credentials');

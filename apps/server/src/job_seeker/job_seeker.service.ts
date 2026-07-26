@@ -7,11 +7,12 @@ import {
 } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { CreateJobSeekerDto, UpdateJobSeekerDto } from './job_seeker.dto';
-import { PrismaService } from '../prisma/prisma.service';
+import pool from '@/config/database';
 
 @Injectable()
 export class JobSeekerService {
-  constructor(private readonly prisma: PrismaService) {}
+  private jobSeekerFields =
+    'id, email, first_name, last_name, phone_number, profile_picture, address_line_1, address_line_2, city, pin_code, cv, created_at, updated_at';
 
   async create({
     email,
@@ -32,41 +33,35 @@ export class JobSeekerService {
 
     try {
       const hashedPassword = await bcrypt.hash(password, 10);
-      const result = await this.prisma.jobSeeker.create({
-        data: {
+      const result = await pool.query(
+        `INSERT INTO job_seeker(
+          email, password, first_name, last_name, phone_number,
+          profile_picture, address_line_1, address_line_2, city, pin_code, cv
+        ) VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) 
+        RETURNING ${this.jobSeekerFields}`,
+        [
           email,
-          password: hashedPassword,
+          hashedPassword,
           first_name,
           last_name,
-          phone_number: phone_number || null,
-          profile_picture: profile_picture || null,
-          address_line_1: address_line_1 || null,
-          address_line_2: address_line_2 || null,
-          city: city || null,
-          pin_code: pin_code || null,
-          cv: cv || null,
-        },
-        select: {
-          id: true,
-          email: true,
-          first_name: true,
-          last_name: true,
-          phone_number: true,
-          profile_picture: true,
-          address_line_1: true,
-          address_line_2: true,
-          city: true,
-          pin_code: true,
-          cv: true,
-          created_at: true,
-          updated_at: true,
-        },
-      });
+          phone_number || null,
+          profile_picture || null,
+          address_line_1,
+          address_line_2 || null,
+          city,
+          pin_code,
+          cv || null,
+        ],
+      );
 
-      return result;
+      if (!result.rows[0]) {
+        throw new InternalServerErrorException('Job seeker creation failed');
+      }
+
+      return result.rows[0];
     } catch (error) {
       console.error('Database Error:', error);
-      if (error.code === 'P2002') {
+      if (error.code === '23505') {
         throw new ConflictException('Email already exists');
       }
       throw new InternalServerErrorException('Failed to create job seeker');
@@ -74,45 +69,17 @@ export class JobSeekerService {
   }
 
   async findAll() {
-    return this.prisma.jobSeeker.findMany({
-      select: {
-        id: true,
-        email: true,
-        first_name: true,
-        last_name: true,
-        phone_number: true,
-        profile_picture: true,
-        address_line_1: true,
-        address_line_2: true,
-        city: true,
-        pin_code: true,
-        cv: true,
-        created_at: true,
-        updated_at: true,
-      },
-    });
+    return (await pool.query(`SELECT ${this.jobSeekerFields} FROM job_seeker`))
+      .rows;
   }
 
   async findOne(id: number) {
-    const jobSeeker = await this.prisma.jobSeeker.findUnique({
-      where: { id },
-      select: {
-        id: true,
-        email: true,
-        first_name: true,
-        last_name: true,
-        phone_number: true,
-        profile_picture: true,
-        address_line_1: true,
-        address_line_2: true,
-        city: true,
-        pin_code: true,
-        cv: true,
-        created_at: true,
-        updated_at: true,
-      },
-    });
-
+    const jobSeeker = (
+      await pool.query(
+        `SELECT ${this.jobSeekerFields} FROM job_seeker WHERE id = $1`,
+        [id],
+      )
+    ).rows[0];
     if (!jobSeeker)
       throw new NotFoundException(`Job seeker with ID ${id} not found`);
     return jobSeeker;
@@ -134,70 +101,55 @@ export class JobSeekerService {
     }: UpdateJobSeekerDto,
   ) {
     try {
-      const result = await this.prisma.jobSeeker.update({
-        where: { id },
-        data: {
-          email: email ?? undefined,
-          first_name: first_name ?? undefined,
-          last_name: last_name ?? undefined,
-          phone_number: phone_number ?? undefined,
-          profile_picture: profile_picture ?? undefined,
-          address_line_1: address_line_1 ?? undefined,
-          address_line_2: address_line_2 ?? undefined,
-          city: city ?? undefined,
-          pin_code: pin_code ?? undefined,
-          cv: cv ?? undefined,
-        },
-        select: {
-          id: true,
-          email: true,
-          first_name: true,
-          last_name: true,
-          phone_number: true,
-          profile_picture: true,
-          address_line_1: true,
-          address_line_2: true,
-          city: true,
-          pin_code: true,
-          cv: true,
-          created_at: true,
-          updated_at: true,
-        },
-      });
-      return result;
-    } catch (error) {
-      if (error.code === 'P2002')
-        throw new ConflictException('Email already exists.');
-      if (error.code === 'P2025')
+      const result = await pool.query(
+        `UPDATE job_seeker SET 
+          email = COALESCE($1, email),
+          first_name = COALESCE($2, first_name),
+          last_name = COALESCE($3, last_name),
+          phone_number = COALESCE($4, phone_number),
+          profile_picture = COALESCE($5, profile_picture),
+          address_line_1 = COALESCE($6, address_line_1),
+          address_line_2 = COALESCE($7, address_line_2),
+          city = COALESCE($8, city),
+          pin_code = COALESCE($9, pin_code),
+          cv = COALESCE($10, cv),
+          updated_at = NOW()
+        WHERE id = $11 RETURNING ${this.jobSeekerFields}`,
+        [
+          email,
+          first_name,
+          last_name,
+          phone_number,
+          profile_picture,
+          address_line_1,
+          address_line_2,
+          city,
+          pin_code,
+          cv,
+          id,
+        ],
+      );
+      if (!result.rows[0])
         throw new NotFoundException(`Job seeker with ID ${id} not found`);
+      return result.rows[0];
+    } catch (error) {
+      if (error.code === '23505')
+        throw new ConflictException('Email already exists.');
       console.error('Error updating job seeker:', error);
       throw new InternalServerErrorException('Failed to update job seeker.');
     }
   }
 
   async remove(id: number) {
-    try {
-      const result = await this.prisma.jobSeeker.delete({
-        where: { id },
-        select: {
-          id: true,
-          email: true,
-          first_name: true,
-          last_name: true,
-          phone_number: true,
-          profile_picture: true,
-          address_line_1: true,
-          address_line_2: true,
-          city: true,
-          pin_code: true,
-          cv: true,
-        },
-      });
-      return result;
-    } catch (error) {
-      if (error.code === 'P2025')
-        throw new NotFoundException(`Job seeker with ID ${id} not found`);
-      throw new InternalServerErrorException('Failed to delete job seeker.');
-    }
+    const result = await pool.query(
+      `DELETE FROM job_seeker WHERE id = $1 RETURNING ${this.jobSeekerFields.replace(
+        /, created_at, updated_at/g,
+        '',
+      )}`,
+      [id],
+    );
+    if (!result.rows[0])
+      throw new NotFoundException(`Job seeker with ID ${id} not found`);
+    return result.rows[0];
   }
 }

@@ -1,4 +1,4 @@
-import { Skeleton } from "../skeleton";
+import { Skeleton } from "../skeleton/skeleton";
 import { TableBody, TableCell, TableRow } from "./table";
 import { cn } from "../../utils";
 

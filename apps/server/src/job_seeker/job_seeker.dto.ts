@@ -35,22 +35,22 @@ export class CreateJobSeekerDto {
   @IsUrl()
   profile_picture?: string;
 
-  @IsOptional()
   @IsString()
-  address_line_1?: string;
+  @IsNotEmpty()
+  address_line_1: string;
 
   @IsOptional()
   @IsString()
   address_line_2?: string;
 
-  @IsOptional()
   @IsString()
-  city?: string;
+  @IsNotEmpty()
+  city: string;
 
-  @IsOptional()
   @IsString()
+  @IsNotEmpty()
   @MaxLength(10)
-  pin_code?: string;
+  pin_code: string;
 
   @IsOptional()
   @IsUrl()

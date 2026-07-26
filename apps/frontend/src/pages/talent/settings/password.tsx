@@ -46,7 +46,6 @@ const PasswordSettingsPage = () => {
             label="Current password"
             value={currentPassword}
             onChange={setCurrentPassword}
-            placeholder="Enter current password"
             isRequired
           />
           <TextField
@@ -55,7 +54,6 @@ const PasswordSettingsPage = () => {
             label="New password"
             value={newPassword}
             onChange={setNewPassword}
-            placeholder="Enter new password"
             isRequired
           />
           <TextField
@@ -64,7 +62,6 @@ const PasswordSettingsPage = () => {
             label="Confirm new password"
             value={confirmPassword}
             onChange={setConfirmPassword}
-            placeholder="Confirm new password"
             isRequired
           />
         </div>

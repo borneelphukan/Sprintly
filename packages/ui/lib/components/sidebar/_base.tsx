@@ -6,24 +6,24 @@ import * as React from "react";
 
 import { useIsMobile } from "../../hooks/useMobile";
 import { cn } from "../../utils";
-import { Button } from "../button";
-import { Icon } from "../icon";
-import { Input } from "../input";
-import { Separator } from "../separator";
+import { Button } from "../button/button";
+import { Icon } from "../icon/icon";
+import { Input } from "../input/input";
+import { Separator } from "../separator/separator";
 import {
   Sheet,
   SheetContent,
   SheetDescription,
   SheetHeader,
   SheetTitle,
-} from "../sheet";
-import { Skeleton } from "../skeleton";
+} from "../sheet/sheet";
+import { Skeleton } from "../skeleton/skeleton";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "../tooltip";
+} from "../tooltip/tooltip";
 
 const SIDEBAR_COOKIE_NAME = "sidebar_state";
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;

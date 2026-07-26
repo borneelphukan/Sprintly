@@ -4,8 +4,8 @@ import Dropdown from "@/components/ui/Dropdown";
 import Button from "@/components/ui/Button";
 
 const MiscSettingsPage = () => {
-  const [language, setLanguage] = useState("");
-  const [initialLanguage, setInitialLanguage] = useState("");
+  const [language, setLanguage] = useState("English");
+  const [initialLanguage, setInitialLanguage] = useState("English");
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const [initialNotificationsEnabled, setInitialNotificationsEnabled] =
     useState(true);
@@ -57,7 +57,6 @@ const MiscSettingsPage = () => {
               items={availableLanguages}
               selected={language}
               onSelect={setLanguage}
-              placeholder="Select language"
             />
           </div>
         </section>

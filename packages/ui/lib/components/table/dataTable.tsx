@@ -12,8 +12,8 @@ import {
   type CellContext as TanstackCellContext,
   type Table as TanstackTable,
 } from "@tanstack/react-table";
-import { Icon } from "../icon.tsx";
-import { Button } from "../button.tsx";
+import { Icon } from "../icon/icon.tsx";
+import { Button } from "../button/button.tsx";
 import {
   Table,
   TableBody,
