@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import SettingsLayout from "@/layout/SettingsLayout";
 import Dropdown from "@/components/ui/Dropdown";
-import Button from "@/components/ui/Button";
+import { Button } from "@guwahati-jobs/ui";
 
 const MiscSettingsPage = () => {
   const [language, setLanguage] = useState("");
@@ -64,9 +64,9 @@ const MiscSettingsPage = () => {
 
         <section>
           <Button
-            text="Delete my account"
+            label="Delete my account"
             onClick={handleDeleteAccount}
-            style="delete"
+            variant="destructive"
           />
         </section>
       </div>

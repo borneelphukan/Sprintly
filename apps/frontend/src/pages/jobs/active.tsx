@@ -1,7 +1,7 @@
 import React from "react";
 import DefaultLayout from "@/layout/DefaultLayout";
 import RecruiterSidebar from "@/components/layout/RecruiterSidebar";
-import Button from "@/components/ui/Button";
+import { Button } from "@guwahati-jobs/ui";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/router";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -17,11 +17,10 @@ const ActiveJobsPage = () => {
         {/* Header */}
         <div className="flex justify-between items-center mb-16">
           <h1 className="text-2xl font-bold text-gray-900">Active Jobs</h1>
-          <Button 
-            text="Create job" 
-            style="primary" 
-            add={true} 
-            className="px-4 py-2" 
+          <Button
+            label="Create job"
+            icon={{ left: "add" }}
+            className="px-4 py-2"
             onClick={() => router.push("/jobs/new")}
           />
         </div>
@@ -35,10 +34,10 @@ const ActiveJobsPage = () => {
           <p className="text-gray-200 mb-6 max-w-sm">
             Start by creating a job ad to get candidates.
           </p>
-          <Button 
-            text="Create job" 
-            style="ghost" 
-            add={true} 
+          <Button
+            label="Create job"
+            variant="ghost"
+            icon={{ left: "add" }}
             className="text-gray-100 hover:bg-gray-400 px-4 py-2"
             onClick={() => router.push("/jobs/new")}
           />

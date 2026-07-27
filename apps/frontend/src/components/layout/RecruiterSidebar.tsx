@@ -16,7 +16,7 @@ import {
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/router";
-import Button from "@/components/ui/Button";
+import { Button } from "@guwahati-jobs/ui";
 
 interface RecruiterSidebarProps {
   user?: {
@@ -246,7 +246,7 @@ const RecruiterSidebar = ({ user }: RecruiterSidebarProps) => {
 
       {/* Footer Actions */}
       <div className="mt-auto space-y-4 pt-4">
-        <Button text="Create job" style="primary" width="large" onClick={() => router.push("/jobs/new")} />
+        <Button label="Create job" className="w-full" onClick={() => router.push("/jobs/new")} />
 
         {/* User Profile */}
         <div className="relative">

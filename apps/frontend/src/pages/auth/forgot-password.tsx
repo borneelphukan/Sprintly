@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useRouter } from "next/router";
 import axiosInstance from "@/utils/axiosInstance";
-import Button from "@/components/ui/Button";
-import TextField from "@/components/ui/TextField";
+import { Button } from "@guwahati-jobs/ui";
+import { Input } from "@guwahati-jobs/ui";
 import Head from "next/head";
 
 export default function ForgotPassword() {
@@ -48,8 +48,8 @@ export default function ForgotPassword() {
             <div className="hidden items-center space-x-3 md:flex">
               <p className="text-sm text-gray-600">No candidate account yet?</p>
               <Button
-                text="Registration"
-                style="secondary"
+                label="Registration"
+                variant="secondary"
                 type="button"
                 onClick={() => router.push("/auth/register")}
               />
@@ -82,31 +82,30 @@ export default function ForgotPassword() {
 
             <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
               <div className="text-left">
-                <TextField
+                <Input
                   label="Your email"
+                  id="email"
                   type="email"
                   value={email}
-                  onChange={(value: string) => setEmail(value)}
+                  onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@example.com"
-                  isRequired
-                  name="email"
+                  required
                 />
               </div>
 
               <div className="flex flex-col mx-auto">
                 <Button
-                  text={isLoading ? "Sending Reset Link..." : "Send Reset Link"}
-                  style="primary"
+                  label={isLoading ? "Sending Reset Link..." : "Send Reset Link"}
                   type="submit"
-                  isDisabled={isLoading}
+                  disabled={isLoading}
                 />
               </div>
             </form>
 
             <div className="flex flex-col text-center">
               <Button
-                text="Back to login"
-                style="ghost"
+                label="Back to login"
+                variant="ghost"
                 type="button"
                 onClick={() => router.push("/auth/login")}
               />

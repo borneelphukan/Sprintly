@@ -3,8 +3,8 @@ import { useRouter } from "next/router";
 import Head from "next/head";
 import Swal from "sweetalert2";
 import Image from "next/image";
-import TextField from "@/components/ui/TextField";
-import Button from "@/components/ui/Button";
+import { Input } from "@guwahati-jobs/ui";
+import { Button } from "@guwahati-jobs/ui";
 import axiosInstance from "@/utils/axiosInstance";
 
 const ResetPasswordPage = () => {
@@ -121,25 +121,24 @@ const ResetPasswordPage = () => {
 
                 <form onSubmit={handleResetPassword} className="space-y-4">
                   <div>
-                    <TextField
+                    <Input
                       id="new-password"
                       label="New password"
                       type="password"
                       value={newPassword}
-                      onChange={(value: string) => setNewPassword(value)}
+                      onChange={(e) => setNewPassword(e.target.value)}
                       placeholder="6+ characters"
-                      isRequired
-                      isDisabled={isLoading}
+                      required
+                      disabled={isLoading}
                     />
                   </div>
 
                   <div>
                     <Button
-                      text={isLoading ? "Setting..." : "Set new password"}
+                      label={isLoading ? "Setting..." : "Set new password"}
                       type="submit"
-                      isDisabled={isLoading}
-                      width="large"
-                      style="primary"
+                      disabled={isLoading}
+                      className="w-full"
                     />
                   </div>
                 </form>

@@ -9,8 +9,8 @@ import {
   faImage,
   faEye,
 } from "@fortawesome/free-solid-svg-icons";
-import Button from "@/components/ui/Button";
-import TextField from "@/components/ui/TextField";
+import { Button } from "@guwahati-jobs/ui";
+import { Input } from "@guwahati-jobs/ui";
 
 const CareerPageSettings = () => {
   const router = useRouter();
@@ -85,12 +85,12 @@ const CareerPageSettings = () => {
               <h1 className="text-2xl font-bold text-gray-900">Career page</h1>
             </div>
             <div className="flex items-center space-x-3">
-              <Button 
-                text="Preview" 
-                style="secondary" 
-                icon={<FontAwesomeIcon icon={faEye} className="w-4 h-4" />}
+              <Button
+                label="Preview"
+                variant="secondary"
+                icon={{ left: "visibility" }}
               />
-              <Button text="Save Changes" style="secondary" isDisabled={true} />
+              <Button label="Save Changes" variant="secondary" disabled={true} />
             </div>
           </div>
 
@@ -133,12 +133,15 @@ const CareerPageSettings = () => {
               {/* Domain */}
               <section className="space-y-4">
                 <h3 className="text-lg font-medium text-gray-900">Domain</h3>
-                <TextField
+                <Input
+                  id="domain"
+                  label="Domain"
                   value={domain}
                   onChange={() => {}}
-                  hasPrefix={true}
-                  prefixText="https://"
-                  isReadOnly
+                  readOnly
+                  disabled
+                  hideLabel
+                  placeholder="https://"
                 />
               </section>
 

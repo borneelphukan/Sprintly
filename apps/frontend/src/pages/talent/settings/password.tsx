@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import SettingsLayout from "@/layout/SettingsLayout";
-import TextField from "@/components/ui/TextField";
+import { Input } from "@guwahati-jobs/ui";
 
 const PasswordSettingsPage = () => {
   const [currentPassword, setCurrentPassword] = useState("");
@@ -40,32 +40,32 @@ const PasswordSettingsPage = () => {
           Account settings
         </h2>
         <div className="space-y-6 max-w-md">
-          <TextField
+          <Input
             type="password"
             id="currentPassword"
             label="Current password"
             value={currentPassword}
-            onChange={setCurrentPassword}
+            onChange={(e) => setCurrentPassword(e.target.value)}
             placeholder="Enter current password"
-            isRequired
+            required
           />
-          <TextField
+          <Input
             type="password"
             id="newPassword"
             label="New password"
             value={newPassword}
-            onChange={setNewPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
             placeholder="Enter new password"
-            isRequired
+            required
           />
-          <TextField
+          <Input
             type="password"
             id="confirmPassword"
             label="Confirm new password"
             value={confirmPassword}
-            onChange={setConfirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
             placeholder="Confirm new password"
-            isRequired
+            required
           />
         </div>
       </section>

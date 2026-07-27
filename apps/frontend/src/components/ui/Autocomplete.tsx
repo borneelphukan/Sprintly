@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import TextField from "./TextField";
+import { Input } from "@guwahati-jobs/ui";
 
 type Props = {
   label?: string;
@@ -59,14 +59,14 @@ const Autocomplete = ({
 
   return (
     <div ref={wrapperRef} className="relative w-full">
-      <TextField
-        id={id}
-        label={label}
+      <Input
+        id={id || "autocomplete"}
+        label={label || "Search"}
         value={value}
-        onChange={onChange}
+        onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        isRequired={isRequired}
-        name={name}
+        required={isRequired}
+        hideLabel={!label}
         onFocus={() => setShowSuggestions(true)}
         autoComplete="off"
       />

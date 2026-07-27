@@ -4,16 +4,17 @@
   "version": "0.0.1",
   "type": "module",
   "files": [
-    "dist"
+    "dist",
+    "lib"
   ],
   "main": "./lib/index.ts",
   "module": "./lib/index.ts",
   "types": "./lib/index.ts",
   "exports": {
     ".": {
-      "import": "./dist/ui.js",
+      "types": "./lib/index.ts",
       "development": "./lib/index.ts",
-      "types": "./dist/index.d.ts"
+      "default": "./lib/index.ts"
     },
     "./lib/main.css": "./dist/ui.css"
   },

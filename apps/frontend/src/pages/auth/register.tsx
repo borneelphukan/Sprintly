@@ -3,8 +3,8 @@ import { useRouter } from "next/router";
 import axiosInstance from "@/utils/axiosInstance";
 import Head from "next/head";
 import Link from "next/link";
-import TextField from "@/components/ui/TextField";
-import Button from "@/components/ui/Button";
+import { Input } from "@guwahati-jobs/ui";
+import { Button } from "@guwahati-jobs/ui";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faBars, faCheckCircle, faX } from "@fortawesome/free-solid-svg-icons";
 
@@ -225,77 +225,74 @@ export default function RegisterPage() {
 
                 <div className="flex flex-col sm:flex-row gap-4">
                   <div className="flex-1">
-                    <TextField
+                    <Input
                       label="First Name"
+                      id="first_name"
                       value={form.first_name}
-                      onChange={(value: string) =>
-                        handleTextFieldChange("first_name", value)
+                      onChange={(e) =>
+                        handleTextFieldChange("first_name", e.target.value)
                       }
                       placeholder="John"
-                      isRequired
-                      name="first_name"
+                      required
                     />
                   </div>
                   <div className="flex-1">
-                    <TextField
+                    <Input
                       label="Last Name"
+                      id="last_name"
                       value={form.last_name}
-                      onChange={(value: string) =>
-                        handleTextFieldChange("last_name", value)
+                      onChange={(e) =>
+                        handleTextFieldChange("last_name", e.target.value)
                       }
                       placeholder="Doe"
-                      isRequired
-                      name="last_name"
+                      required
                     />
                   </div>
                 </div>
                 <div>
-                  <TextField
+                  <Input
                     label="Email Address"
+                    id="email"
                     type="email"
                     value={form.email}
-                    onChange={(value: string) =>
-                      handleTextFieldChange("email", value)
+                    onChange={(e) =>
+                      handleTextFieldChange("email", e.target.value)
                     }
                     placeholder="you@example.com"
-                    isRequired
-                    name="email"
+                    required
                   />
                 </div>
                 <div>
-                  <TextField
+                  <Input
                     label="Phone Number (Optional)"
+                    id="phone_number"
                     type="tel"
                     value={form.phone_number}
-                    onChange={(value: string) =>
-                      handleTextFieldChange("phone_number", value)
+                    onChange={(e) =>
+                      handleTextFieldChange("phone_number", e.target.value)
                     }
                     placeholder="+91 12345 67890"
-                    name="phone_number"
-                    autoComplete="tel"
                   />
                 </div>
                 <div>
-                  <TextField
+                  <Input
                     label="Password"
+                    id="password"
                     type="password"
                     value={form.password}
-                    onChange={(value: string) =>
-                      handleTextFieldChange("password", value)
+                    onChange={(e) =>
+                      handleTextFieldChange("password", e.target.value)
                     }
                     placeholder="Password"
-                    helperText="Minimum 8 characters"
-                    isRequired
-                    name="password"
-                    autoComplete="new-password"
+                    hint="Minimum 8 characters"
+                    required
                   />
                 </div>
                 <div className="flex flex-col pt-2">
                   <Button
-                    text={isLoading ? "Registering..." : "Register"}
-                    style="primary"
+                    label={isLoading ? "Registering..." : "Register"}
                     type="submit"
-                    isDisabled={isLoading}
+                    disabled={isLoading}
                   />
                 </div>
                 <p className="text-sm text-center mt-4 md:hidden">

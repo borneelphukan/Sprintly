@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import TextField from "@/components/ui/TextField";
-import Button from "@/components/ui/Button";
+import { Input } from "@guwahati-jobs/ui";
+import { Button } from "@guwahati-jobs/ui";
 import Autocomplete from "@/components/ui/Autocomplete";
 import { indianCities } from "@/constants/cities";
 
@@ -97,12 +97,12 @@ const CompanyRegisterForm = ({
   return (
     <form onSubmit={onSubmit} className="mt-8 space-y-6">
       <div>
-        <TextField
+        <Input
           label="Company Name"
+          id="companyName"
           value={formData.companyName}
-          onChange={(value: string) => onFormDataChange("companyName", value)}
-          isRequired
-          name="company_name"
+          onChange={(e) => onFormDataChange("companyName", e.target.value)}
+          required
         />
       </div>
 
@@ -120,60 +120,58 @@ const CompanyRegisterForm = ({
       </div>
 
       <div>
-        <TextField
+        <Input
           label="Work Email"
+          id="email"
           type="email"
           value={formData.email}
-          onChange={(value: string) => onFormDataChange("email", value)}
+          onChange={(e) => onFormDataChange("email", e.target.value)}
           placeholder="email@company.com"
-          isRequired
-          name="email"
+          required
         />
       </div>
 
       <div className="flex flex-row space-x-4">
-        <TextField
+        <Input
           label="First Name"
+          id="firstName"
           value={formData.firstName}
-          onChange={(value: string) => onFormDataChange("firstName", value)}
-          isRequired
-          name="first_name"
+          onChange={(e) => onFormDataChange("firstName", e.target.value)}
+          required
         />
-        <TextField
+        <Input
           label="Last Name"
+          id="lastName"
           value={formData.lastName}
-          onChange={(value: string) => onFormDataChange("lastName", value)}
-          isRequired
-          name="last_name"
+          onChange={(e) => onFormDataChange("lastName", e.target.value)}
+          required
         />
       </div>
 
       <div>
-        <TextField
+        <Input
           label="Phone Number"
+          id="phoneNumber"
           value={formData.phoneNumber}
-          onChange={(value: string) => onFormDataChange("phoneNumber", value)}
-          isRequired
-          name="phone_number"
-          telephone={true}
-          hasHelpIcon={true}
+          onChange={(e) => onFormDataChange("phoneNumber", e.target.value)}
+          required
         />
       </div>
 
       <div>
-        <TextField
+        <Input
           label="Password"
+          id="password"
           type="password"
           value={formData.password}
-          onChange={(value: string) => onFormDataChange("password", value)}
+          onChange={(e) => onFormDataChange("password", e.target.value)}
           placeholder="Create a password"
-          isRequired
-          name="password"
+          required
         />
       </div>
 
       <div className="flex flex-col">
-        <Button text="Continue" style="primary" type="submit" />
+        <Button label="Continue" type="submit" />
       </div>
 
       <p className="text-center text-sm">

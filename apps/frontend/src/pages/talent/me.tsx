@@ -11,7 +11,7 @@ import { useRouter } from "next/router";
 import { useAuth } from "@/context/AuthContext";
 import axiosInstance from "@/utils/axiosInstance";
 import DefaultLayout from "@/layout/DefaultLayout";
-import Button from "@/components/ui/Button";
+import { Button } from "@guwahati-jobs/ui";
 
 type User = {
   id: number;
@@ -128,8 +128,8 @@ const Profile = () => {
           <div className="max-w-2xl mx-auto">
             <header className="flex justify-end mb-6">
               <Button
-                text="Edit Profile"
-                style="secondary"
+                label="Edit Profile"
+                variant="secondary"
                 onClick={handleEditProfile}
               />
             </header>

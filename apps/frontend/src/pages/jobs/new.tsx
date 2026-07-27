@@ -16,10 +16,9 @@ import {
   faLocationDot,
   faFolderOpen,
 } from "@fortawesome/free-solid-svg-icons";
-import Button from "@/components/ui/Button";
-import TextField from "@/components/ui/TextField";
+import { Button } from "@guwahati-jobs/ui";
+import { Input, TextArea } from "@guwahati-jobs/ui";
 import Dropdown from "@/components/ui/Dropdown";
-import TextArea from "@/components/ui/TextArea";
 import Autocomplete from "@/components/ui/Autocomplete";
 import { indianCities } from "@/constants/cities";
 
@@ -81,9 +80,9 @@ const CreateJobPage = () => {
       <header className="bg-white px-6 py-3 flex items-center justify-between sticky top-0 z-50">
         <div className="flex items-center space-x-4">
           <Button
-            text="Back"
-            style="secondary"
-            arrow="left"
+            label="Back"
+            variant="secondary"
+            icon={{ left: "arrow_back" }}
             onClick={() => router.back()}
           />
         </div>
@@ -105,14 +104,13 @@ const CreateJobPage = () => {
             )}
           </div>
           <Button
-            text="Save as draft"
-            style="secondary"
-            isDisabled={!isMandatoryFieldEntered}
+            label="Save as draft"
+            variant="secondary"
+            disabled={!isMandatoryFieldEntered}
           />
           <Button
-            text="Publish"
-            style="primary"
-            isDisabled={!isFormValid}
+            label="Publish"
+            disabled={!isFormValid}
           />
         </div>
       </header>
@@ -155,48 +153,54 @@ const CreateJobPage = () => {
                 <div className="text-center mb-12">
                   <h1 className="text-2xl font-bold text-gray-900">Create your job ad</h1>
                 </div>
-                <TextField
+                <Input
                   label="Job Title"
-                  isRequired={true}
+                  id="jobTitle"
+                  required
                   value={title}
-                  onChange={setTitle}
+                  onChange={(e) => setTitle(e.target.value)}
                   placeholder="Enter job title"
                 />
 
                 <TextArea
+                  id="intro"
                   label="Intro"
                   value={intro}
-                  onChange={setIntro}
+                  onChange={(e) => setIntro(e.target.value)}
                   placeholder="Include a brief introduction about your company and the role."
                 />
 
                 <TextArea
+                  id="tasks"
                   label="Tasks"
-                  isRequired={true}
+                  required
                   value={tasks}
-                  onChange={setTasks}
+                  onChange={(e) => setTasks(e.target.value)}
                   placeholder="Enter the job description, including main responsibilities and typical tasks."
                 />
 
                 <TextArea
+                  id="requirements"
                   label="Requirements"
-                  isRequired={true}
+                  required
                   value={requirements}
-                  onChange={setRequirements}
+                  onChange={(e) => setRequirements(e.target.value)}
                   placeholder="Define the job requirements, including experience, qualifications, and skills necessary to fulfill the role."
                 />
 
                 <TextArea
+                  id="benefits"
                   label="Benefits"
                   value={benefits}
-                  onChange={setBenefits}
+                  onChange={(e) => setBenefits(e.target.value)}
                   placeholder="List any other perks and benefits that make your company a unique and attractive place to work."
                 />
 
                 <TextArea
+                  id="closing"
                   label="Closing"
                   value={closing}
-                  onChange={setClosing}
+                  onChange={(e) => setClosing(e.target.value)}
                   placeholder="Engage candidates with an invitation to apply and a brief description of what to expect regarding the hiring process."
                 />
 
@@ -290,20 +294,22 @@ const CreateJobPage = () => {
                         <div className="space-y-2">
                           <label className="block text-sm font-bold text-gray-700">Salary</label>
                           <div className="flex items-center gap-3">
-                            <TextField
+                            <Input
+                              id="minSalary"
+                              label="Min salary"
+                              hideLabel
                               value={minSalary}
-                              onChange={setMinSalary}
+                              onChange={(e) => setMinSalary(e.target.value)}
                               placeholder="Min"
-                              hasCurrency={true}
-                              currencySymbol="₹"
                               className="flex-1"
                             />
-                            <TextField
+                            <Input
+                              id="maxSalary"
+                              label="Max salary"
+                              hideLabel
                               value={maxSalary}
-                              onChange={setMaxSalary}
+                              onChange={(e) => setMaxSalary(e.target.value)}
                               placeholder="Max"
-                              hasCurrency={true}
-                              currencySymbol="₹"
                               className="flex-1"
                             />
                             <Dropdown
@@ -318,16 +324,19 @@ const CreateJobPage = () => {
                         <div className="space-y-2">
                           <label className="block text-sm font-bold text-gray-700">Skills</label>
                           <div className="flex gap-2">
-                            <TextField
+                            <Input
+                              id="skillInput"
+                              label="Skills"
+                              hideLabel
                               value={skillInput}
-                              onChange={setSkillInput}
+                              onChange={(e) => setSkillInput(e.target.value)}
                               placeholder="Add skills needed for this job (e.g. project management, python, etc.)"
                               className="flex-1"
                             />
                             <Button
-                              text="Add"
-                              style="ghost"
-                              add={true}
+                              label="Add"
+                              variant="ghost"
+                              icon={{ left: "add" }}
                               onClick={() => {
                                 if (skillInput.trim()) {
                                   setSkills([...skills, skillInput.trim()]);
@@ -366,12 +375,11 @@ const CreateJobPage = () => {
 
                     <div className="pt-8 text-center flex justify-center">
                       <Button
-                        text="Proceed to Application Form"
-                        arrow="right"
-                        width="large"
+                        label="Proceed to Application Form"
+                        icon={{ right: "arrow_forward" }}
+                        className="w-full py-2"
                         onClick={() => setActiveTab("form")}
-                        isDisabled={!isFormValid}
-                        className="py-2"
+                        disabled={!isFormValid}
                       />
                     </div>
                   </div>
@@ -471,15 +479,18 @@ const CreateJobPage = () => {
                           <div className="flex gap-4">
                              <div className="flex-[2]">
                                <label className="block text-sm mb-1.5">Question</label>
-                               <TextField
-                                 value={q.question}
-                                 onChange={(val) => {
-                                   const newQuestions = [...questions];
-                                   newQuestions[idx].question = val;
-                                   setQuestions(newQuestions);
-                                 }}
-                                 placeholder="When are you available to start working with us?"
-                               />
+                                <Input
+                                  id={`question-${idx}`}
+                                  label="Question"
+                                  hideLabel
+                                  value={q.question}
+                                  onChange={(e) => {
+                                    const newQuestions = [...questions];
+                                    newQuestions[idx].question = e.target.value;
+                                    setQuestions(newQuestions);
+                                  }}
+                                  placeholder="When are you available to start working with us?"
+                                />
                              </div>
                              <div className="flex-1">
                                <label className="block text-sm mb-1.5">Answer type</label>

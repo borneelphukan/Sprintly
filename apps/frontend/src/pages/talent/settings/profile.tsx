@@ -1,15 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faTrash,
-  faGlobe,
-  faLink,
-  faTimes,
-} from "@fortawesome/free-solid-svg-icons";
-import { faLinkedin, faGithub } from "@fortawesome/free-brands-svg-icons";
+import { faTrash, faTimes } from "@fortawesome/free-solid-svg-icons";
 import SettingsLayout from "@/layout/SettingsLayout";
-import Button from "@/components/ui/Button";
-import TextField from "@/components/ui/TextField";
+import { Button } from "@guwahati-jobs/ui";
+import { Input } from "@guwahati-jobs/ui";
 import Dropdown from "@/components/ui/Dropdown";
 
 type UserSettings = {
@@ -28,7 +22,6 @@ type OtherLink = {
   id: number;
   label: string;
   url: string;
-  icon: any;
 };
 
 const defaultUserSettings: UserSettings = {
@@ -92,7 +85,6 @@ const ProfileSettingsPage = () => {
       id: Date.now(),
       label: "Another link",
       url: "",
-      icon: faLink,
     };
     setOtherLinks([...otherLinks, newLink]);
   };
@@ -139,7 +131,7 @@ const ProfileSettingsPage = () => {
                   </svg>
                 </div>
               )}
-              <Button text="Upload Avatar" style="secondary" />
+               <Button label="Upload Avatar" variant="secondary" />
               <button type="button">
                 <FontAwesomeIcon
                   icon={faTrash}
@@ -152,18 +144,18 @@ const ProfileSettingsPage = () => {
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <TextField
+              <Input
                 label="First name"
                 id="firstName"
                 value={formData.firstName}
-                onChange={handleFieldChange("firstName")}
+                onChange={(e) => handleFieldChange("firstName")(e.target.value)}
                 placeholder="First name"
               />
-              <TextField
+              <Input
                 label="Last name"
                 id="lastName"
                 value={formData.lastName}
-                onChange={handleFieldChange("lastName")}
+                onChange={(e) => handleFieldChange("lastName")(e.target.value)}
                 placeholder="Last name"
               />
             </div>
@@ -176,15 +168,15 @@ const ProfileSettingsPage = () => {
               placeholder="Select city"
             />
 
-            <TextField
+            <Input
               label="Email"
               id="email"
               type="email"
               value={formData.email}
               onChange={() => {}}
-              isReadOnly
+              readOnly
+              disabled
               placeholder="Email address"
-              inputClassName="bg-gray-400 cursor-not-allowed"
             />
 
             <div>
@@ -202,12 +194,13 @@ const ProfileSettingsPage = () => {
                   placeholder="Code"
                   width="100px"
                 />
-                <TextField
+                <Input
+                  label="Phone number"
                   id="phoneNumber"
                   value={formData.phoneNumber}
-                  onChange={handleFieldChange("phoneNumber")}
+                  onChange={(e) => handleFieldChange("phoneNumber")(e.target.value)}
                   placeholder="Phone number"
-                  className="flex-1"
+                  hideLabel
                 />
               </div>
             </div>
@@ -219,31 +212,21 @@ const ProfileSettingsPage = () => {
             Professional links
           </h2>
           <div className="space-y-6">
-            <TextField
+            <Input
               label="LinkedIn"
               id="linkedin"
               value={formData.linkedin}
-              onChange={handleFieldChange("linkedin")}
+              onChange={(e) => handleFieldChange("linkedin")(e.target.value)}
               placeholder="LinkedIn profile URL"
-              icon={
-                <FontAwesomeIcon
-                  icon={faLinkedin}
-                  className="text-gray-400 h-4 w-4"
-                />
-              }
+              icon={{ left: "link" }}
             />
-            <TextField
+            <Input
               label="Github"
               id="github"
               value={formData.github}
-              onChange={handleFieldChange("github")}
+              onChange={(e) => handleFieldChange("github")(e.target.value)}
               placeholder="GitHub profile URL"
-              icon={
-                <FontAwesomeIcon
-                  icon={faGithub}
-                  className="text-gray-400 h-4 w-4"
-                />
-              }
+              icon={{ left: "code" }}
             />
           </div>
         </section>
@@ -255,18 +238,13 @@ const ProfileSettingsPage = () => {
           <div className="space-y-6">
             {otherLinks.map((link) => (
               <div key={link.id} className="relative">
-                <TextField
+                <Input
                   label={link.label}
                   id={`link-${link.id}`}
                   value={link.url}
-                  onChange={(value) => handleLinkChange(link.id, value)}
+                  onChange={(e) => handleLinkChange(link.id, e.target.value)}
                   placeholder="Enter URL"
-                  icon={
-                    <FontAwesomeIcon
-                      icon={link.icon}
-                      className="text-gray-400 h-4 w-4"
-                    />
-                  }
+                  icon={{ left: "link" }}
                 />
                 <button
                   type="button"
@@ -281,11 +259,11 @@ const ProfileSettingsPage = () => {
               </div>
             ))}
             <Button
-              text="Add link"
-              style="secondary"
-              add={true}
+              label="Add link"
+              variant="secondary"
+              icon={{ left: "add" }}
               onClick={handleAddLink}
-              width="large"
+              className="w-full"
             />
           </div>
         </section>

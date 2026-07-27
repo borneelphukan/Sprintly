@@ -4,8 +4,8 @@ import React, { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/router";
 import { useAuth } from "@/context/AuthContext";
-import TextField from "@/components/ui/TextField";
-import Button from "@/components/ui/Button";
+import { Input } from "@guwahati-jobs/ui";
+import { Button } from "@guwahati-jobs/ui";
 import axiosInstance from "@/utils/axiosInstance";
 
 export default function CompanyLogin() {
@@ -70,25 +70,25 @@ export default function CompanyLogin() {
           <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
             <div className="space-y-4 rounded-md">
               <div>
-                <TextField
-                  name="email"
+                <Input
+                  id="email"
                   label="Your email"
                   type="email"
                   value={email}
-                  onChange={(value: string) => setEmail(value)}
+                  onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@company.com"
-                  isRequired
+                  required
                 />
               </div>
 
-              <TextField
-                name="password"
+              <Input
+                id="password"
                 label="Password"
                 type="password"
                 value={password}
-                onChange={(value: string) => setPassword(value)}
+                onChange={(e) => setPassword(e.target.value)}
                 placeholder="Password"
-                isRequired
+                required
               />
 
               <div className="flex items-center justify-end">
@@ -111,10 +111,9 @@ export default function CompanyLogin() {
 
             <div className="flex flex-col">
               <Button
-                text={isLoading ? "Logging in..." : "Login"}
-                style="primary"
+                label={isLoading ? "Logging in..." : "Login"}
                 type="submit"
-                isDisabled={isLoading || !email || !password}
+                disabled={isLoading || !email || !password}
               />
             </div>
           </form>

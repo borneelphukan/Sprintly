@@ -3,7 +3,7 @@ import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import DefaultLayout from "@/layout/DefaultLayout";
-import Button from "@/components/ui/Button";
+import { Button } from "@guwahati-jobs/ui";
 
 type SettingsLayoutProps = {
   children: ReactNode;
@@ -37,9 +37,8 @@ const SettingsLayout = ({
 
               <Button
                 type="submit"
-                text="Save changes"
-                isDisabled={!isDirty}
-                style="primary"
+                label="Save changes"
+                disabled={!isDirty}
               />
             </header>
 

@@ -19,8 +19,8 @@ const AllApplicationsPage = () => {
               </div>
 
               <div className="text-center py-16 text-gray-400">
-                <p className="text-lg">No applications yet.</p>
-                <p className="text-sm mt-1">
+                <p className="text-lg text-dark dark:text-light">No applications yet.</p>
+                <p className="text-sm mt-1 text-dark dark:text-light">
                   Start applying to jobs to see them here.
                 </p>
               </div>

@@ -10,10 +10,9 @@ import {
   faCamera,
   faPerson,
 } from "@fortawesome/free-solid-svg-icons";
-import Button from "@/components/ui/Button";
-import TextField from "@/components/ui/TextField";
+import { Button } from "@guwahati-jobs/ui";
+import { Input, TextArea } from "@guwahati-jobs/ui";
 import Dropdown from "@/components/ui/Dropdown";
-import TextArea from "@/components/ui/TextArea";
 
 const CompanyDetailsPage = () => {
   const router = useRouter();
@@ -110,10 +109,10 @@ const CompanyDetailsPage = () => {
               </div>
               <h1 className="text-2xl font-bold text-gray-900">Company Details</h1>
             </div>
-            <Button 
-              text="Save Changes" 
-              style={hasChanges ? "primary" : "secondary"} 
-              isDisabled={!hasChanges} 
+            <Button
+              label="Save Changes"
+              variant={hasChanges ? "primary" : "secondary"}
+              disabled={!hasChanges}
             />
           </div>
 
@@ -141,22 +140,22 @@ const CompanyDetailsPage = () => {
               <h3 className="text-lg">Company information</h3>
               
               <div className="max-w-2xl space-y-6">
-                <TextField
+                <Input
                   label="Company name"
-                  isRequired
+                  id="companyName"
+                  required
                   value={companyName}
-                  onChange={setCompanyName}
+                  onChange={(e) => setCompanyName(e.target.value)}
                   placeholder="Enter company name"
                 />
 
-                <TextField
+                <Input
                   label="Company website"
-                  isRequired
+                  id="website"
+                  required
                   value={website}
-                  onChange={setWebsite}
-                  hasPrefix={true}
-                  prefixText="https://"
-                  placeholder="e.g. example.com"
+                  onChange={(e) => setWebsite(e.target.value)}
+                  placeholder="https://e.g. example.com"
                 />
 
                 <div className="grid grid-cols-1 gap-6">
@@ -180,11 +179,13 @@ const CompanyDetailsPage = () => {
                     className="!w-full"
                   />
 
-                  <TextField
+                  <Input
                     label="Country"
+                    id="country"
                     value={country}
                     onChange={() => {}}
-                    isReadOnly
+                    readOnly
+                    disabled
                   />
                 </div>
               </div>
@@ -214,8 +215,10 @@ const CompanyDetailsPage = () => {
                     <span className="text-gray-200">{about.length} / 1000</span>
                   </div>
                   <TextArea
+                    id="about"
+                    label="About your company"
                     value={about}
-                    onChange={(val: string) => setAbout(val.substring(0, 1000))}
+                    onChange={(e) => setAbout(e.target.value.substring(0, 1000))}
                     placeholder="Describe your company"
                   />
                 </div>
@@ -226,8 +229,10 @@ const CompanyDetailsPage = () => {
                     <span className="text-gray-200">{mission.length} / 1000</span>
                   </div>
                   <TextArea
+                    id="mission"
+                    label="Mission"
                     value={mission}
-                    onChange={(val: string) => setMission(val.substring(0, 1000))}
+                    onChange={(e) => setMission(e.target.value.substring(0, 1000))}
                     placeholder="Describe the mission of your company"
                   />
                 </div>
@@ -280,9 +285,9 @@ const CompanyDetailsPage = () => {
                 
                 {isDeletionExpanded && (
                   <div className="pt-4">
-                    <Button 
-                      text="Delete Account"
-                      style="delete"
+                    <Button
+                      label="Delete Account"
+                      variant="destructive"
                     />
                   </div>
                 )}

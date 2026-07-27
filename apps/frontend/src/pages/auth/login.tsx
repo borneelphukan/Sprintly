@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import axiosInstance from "@/utils/axiosInstance";
-import TextField from "@/components/ui/TextField";
-import Button from "@/components/ui/Button";
+import { Input } from "@guwahati-jobs/ui";
+import { Button } from "@guwahati-jobs/ui";
 import Head from "next/head";
 import Link from "next/link";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -208,22 +208,23 @@ export default function LoginPage() {
                 )}
 
                 <div className="flex flex-col space-y-4">
-                  <TextField
+                  <Input
                     label="Your email"
+                    id="email"
                     type="email"
                     value={email}
-                    onChange={(value: string) => setEmail(value)}
+                    onChange={(e) => setEmail(e.target.value)}
                     placeholder="name@example.com"
-                    isRequired
-                    name="email"
+                    required
                   />
-                  <TextField
+                  <Input
                     label="Password"
+                    id="password"
                     type="password"
                     value={password}
-                    onChange={(value: string) => setPassword(value)}
+                    onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter your password"
-                    isRequired
+                    required
                   />
                   <div className="flex justify-between items-center -mt-2">
                     <Link href="/auth/company_login" legacyBehavior>
@@ -240,10 +241,9 @@ export default function LoginPage() {
                     </button>
                   </div>
                   <Button
-                    text={isLoading ? "Logging in..." : "Login"}
-                    style="primary"
+                    label={isLoading ? "Logging in..." : "Login"}
                     type="submit"
-                    isDisabled={isLoading}
+                    disabled={isLoading}
                   />
                 </div>
                 <p className="text-sm text-center mt-4 lg:hidden">
