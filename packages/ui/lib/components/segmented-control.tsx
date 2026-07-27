@@ -1,24 +1,24 @@
 import * as RadioGroupPrimitive from "@radix-ui/react-radio-group";
-import { cva } from "class-variance-authority";
 import * as React from "react";
 import { cn } from "../utils";
 import { Icon, type IconType } from "./icon";
 
-const segmentedControlItemVariants = cva(
-  "flex items-center gap-1 py-2 px-3 h-full cursor-pointer transition-[color] duration-200 ease-in-out font-medium",
-  {
-    variants: {
-      selected: {
-        true: "border rounded-[var(--radius-sm)] border-[rgba(65,65,65,0.15)] bg-white shadow-xs",
-        false:
-          "text-[var(--color-neutral-gray)] opacity-70 hover:opacity-100  hover:text-[var(--color-neutral-black)]",
-      },
-    },
-    defaultVariants: {
-      selected: false,
-    },
-  }
-);
+function segmentedControlItemVariants({
+  selected = false,
+  className,
+}: {
+  selected?: boolean;
+  className?: string;
+} = {}) {
+  return cn(
+    "flex items-center gap-1 py-2 px-3 h-full cursor-pointer transition-[color] duration-200 ease-in-out font-medium",
+    selected &&
+      "border rounded-[var(--radius-sm)] border-[rgba(65,65,65,0.15)] bg-white shadow-xs",
+    !selected &&
+      "text-[var(--color-neutral-gray)] opacity-70 hover:opacity-100  hover:text-[var(--color-neutral-black)]",
+    className
+  );
+}
 
 type SegmentedControlItem = React.ComponentProps<
   typeof RadioGroupPrimitive.Item

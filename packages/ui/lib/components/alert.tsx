@@ -1,37 +1,35 @@
-import { cva, type VariantProps } from "class-variance-authority";
 import * as React from "react";
 
 import { cn } from "../utils";
 import { Icon } from "./icon";
 
-const alertVariants = cva(
-  "relative w-full rounded-lg border border-neutral-light-gray px-4 py-3 text-sm flex items-center gap-3 [&>svg]:shrink-0 [&>svg]:text-current [&>i]:shrink-0 [&>i]:text-current",
-  {
-    variants: {
-      variant: {
-        default: "bg-card text-card-foreground",
-        error:
-          "bg-[#FEF3F2] text-[#B42318] border-black/10 [&>svg]:text-current *:data-[slot=alert-description]:text-current",
-        success:
-          "bg-[#F0FDF4] text-brand-mute-green border-black/10 [&>svg]:text-current *:data-[slot=alert-description]:text-current",
-        warning:
-          "bg-yellow-200/10 text-yellow-400 border-black/10 [&>svg]:text-current *:data-[slot=alert-description]:text-current",
-        neutral:
-          "bg-neutral-gray/10 text-neutral-black border-neutral-black/20 [&>svg]:text-current *:data-[slot=alert-description]:text-current",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-    },
-  }
-);
+type AlertVariant = "default" | "error" | "success" | "warning" | "neutral";
+
+function alertVariants({
+  variant = "default",
+}: {
+  variant?: AlertVariant;
+} = {}) {
+  return cn(
+    "relative w-full rounded-lg border border-neutral-light-gray px-4 py-3 text-sm flex items-center gap-3 [&>svg]:shrink-0 [&>svg]:text-current [&>i]:shrink-0 [&>i]:text-current",
+    variant === "default" && "bg-card text-card-foreground",
+    variant === "error" &&
+      "bg-[#FEF3F2] text-[#B42318] border-black/10 [&>svg]:text-current *:data-[slot=alert-description]:text-current",
+    variant === "success" &&
+      "bg-[#F0FDF4] text-brand-mute-green border-black/10 [&>svg]:text-current *:data-[slot=alert-description]:text-current",
+    variant === "warning" &&
+      "bg-yellow-200/10 text-yellow-400 border-black/10 [&>svg]:text-current *:data-[slot=alert-description]:text-current",
+    variant === "neutral" &&
+      "bg-neutral-gray/10 text-neutral-black border-neutral-black/20 [&>svg]:text-current *:data-[slot=alert-description]:text-current"
+  );
+}
 
 function Alert({
   className,
   variant = "default",
   children,
   ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof alertVariants>) {
+}: React.ComponentProps<"div"> & { variant?: AlertVariant }) {
   const iconMap: Record<string, React.ComponentProps<typeof Icon>["type"]> = {
     default: "info",
     warning: "warning",
@@ -82,3 +80,4 @@ function AlertDescription({
 }
 
 export { Alert, AlertDescription, AlertTitle };
+export type { AlertVariant };

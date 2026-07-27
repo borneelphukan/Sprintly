@@ -1,15 +1,15 @@
 "use client";
 
 import * as ToggleGroupPrimitive from "@radix-ui/react-toggle-group";
-import { type VariantProps } from "class-variance-authority";
 import * as React from "react";
 
 import { cn } from "../utils";
-import { toggleVariants } from "./toggle";
+import { toggleVariants, type ToggleVariant, type ToggleSize } from "./toggle";
 
-const ToggleGroupContext = React.createContext<
-  VariantProps<typeof toggleVariants>
->({
+const ToggleGroupContext = React.createContext<{
+  variant?: ToggleVariant;
+  size?: ToggleSize;
+}>({
   size: "default",
   variant: "default",
 });
@@ -20,8 +20,10 @@ function ToggleGroup({
   size,
   children,
   ...props
-}: React.ComponentProps<typeof ToggleGroupPrimitive.Root> &
-  VariantProps<typeof toggleVariants>) {
+}: React.ComponentProps<typeof ToggleGroupPrimitive.Root> & {
+  variant?: ToggleVariant;
+  size?: ToggleSize;
+}) {
   return (
     <ToggleGroupPrimitive.Root
       data-slot="toggle-group"
@@ -42,8 +44,10 @@ function ToggleGroup({
 
 type ToggleGroupItemProps = React.ComponentPropsWithoutRef<
   typeof ToggleGroupPrimitive.Item
-> &
-  VariantProps<typeof toggleVariants> & {
+> & {
+  variant?: ToggleVariant;
+  size?: ToggleSize;
+} & {
     label?: string;
     description?: string;
     icon?: string;

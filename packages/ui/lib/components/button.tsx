@@ -1,60 +1,72 @@
 import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
-import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "../utils";
 import { SpinnerCustom } from "./spinner/spinner";
 import { Icon, type IconType } from "./icon";
 
-type ButtonProps = React.ComponentProps<"button"> &
-  VariantProps<typeof buttonVariants> & {
-    asChild?: boolean;
-    isLoading?: boolean;
-    icon?: {
-      left?: IconType;
-      right?: IconType;
-    };
-    label?: string;
-  };
+type ButtonVariant =
+  | "primary"
+  | "success"
+  | "destructive"
+  | "outline"
+  | "secondary"
+  | "ghost"
+  | "link";
+type ButtonSize = "md" | "sm" | "lg" | "icon";
+type ButtonShape = "default" | "circle";
 
-const buttonVariants = cva(
-  "relative inline-flex items-center justify-center gap-2 h-fit whitespace-nowrap text-base font-medium transition-all disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus:!ring-[2px] focus:!ring-brand-mute-green focus:!ring-offset-2 focus-visible:!ring-[3px] focus-visible:!ring-[#149184] focus-visible:!ring-offset-2 aria-invalid:!ring-red-200 aria-invalid:border-destructive cursor-pointer ease-out",
-  {
-    variants: {
-      variant: {
-        primary: "text-neutral-white btn-primary",
-        success:
-          "text-neutral-white bg-gradient-to-b from-green-200 via-green-300 to-green-400 bg-size-[200%_200%] bg-position-[center_-2px] hover:bg-bottom shadow-button border border-solid border-[oklch(var(--neutral-dark-gray)_/_12%)] box-border",
-        destructive:
-          "text-neutral-white bg-gradient-to-b from-red-200 via-red-300 to-red-400 bg-size-[200%_200%] bg-position-[center_-2px] hover:bg-bottom shadow-button border border-solid border-[oklch(var(--neutral-dark-gray)_/_12%)] box-border focus:!ring-red-200 focus-visible:!ring-red-200",
-        outline:
-          "text-foreground border border-dashed border-[oklch(var(--neutral-dark-gray)_/_30%)] shadow-[0_1px_2px_0_oklch(var(--neutral-overlay)_/_10%)]",
-        secondary:
-          "text-foreground btn-secondary border border-solid border-[oklch(var(--neutral-dark-gray)_/_12%)] shadow-button",
-        ghost: "focus:shadow-[0_1px_2px_0_oklch(var(--neutral-overlay)_/_10%)]",
-        link: "text-primary p-0 rounded-none border-solid border-transparent border hover:border-black/80",
-      },
-      size: {
-        md: "py-1.5 px-3",
-        sm: "py-0.5 px-2 text-sm",
-        lg: "py-2 px-4",
-        icon: "size-9",
-      },
-      shape: {
-        default: "rounded-md",
-        circle: "rounded-full",
-      },
-      isIconOnly: {
-        true: "aspect-square",
-      },
-    },
-    defaultVariants: {
-      variant: "primary",
-      size: "md",
-      shape: "default",
-    },
-  }
-);
+type ButtonProps = React.ComponentProps<"button"> & {
+  asChild?: boolean;
+  isLoading?: boolean;
+  icon?: {
+    left?: IconType;
+    right?: IconType;
+  };
+  label?: string;
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  shape?: ButtonShape;
+};
+
+function buttonVariants({
+  variant = "primary",
+  size = "md",
+  shape = "default",
+  isIconOnly,
+  className,
+}: {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  shape?: ButtonShape;
+  isIconOnly?: boolean;
+  className?: string;
+} = {}) {
+  return cn(
+    "relative inline-flex items-center justify-center gap-2 h-fit whitespace-nowrap text-base font-medium transition-all disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus:!ring-[2px] focus:!ring-brand-mute-green focus:!ring-offset-2 focus-visible:!ring-[3px] focus-visible:!ring-[#149184] focus-visible:!ring-offset-2 aria-invalid:!ring-red-200 aria-invalid:border-destructive cursor-pointer ease-out",
+    variant === "primary" && "text-neutral-white btn-primary",
+    variant === "success" &&
+      "text-neutral-white bg-gradient-to-b from-green-200 via-green-300 to-green-400 bg-size-[200%_200%] bg-position-[center_-2px] hover:bg-bottom shadow-button border border-solid border-[oklch(var(--neutral-dark-gray)_/_12%)] box-border",
+    variant === "destructive" &&
+      "text-neutral-white bg-gradient-to-b from-red-200 via-red-300 to-red-400 bg-size-[200%_200%] bg-position-[center_-2px] hover:bg-bottom shadow-button border border-solid border-[oklch(var(--neutral-dark-gray)_/_12%)] box-border focus:!ring-red-200 focus-visible:!ring-red-200",
+    variant === "outline" &&
+      "text-foreground border border-dashed border-[oklch(var(--neutral-dark-gray)_/_30%)] shadow-[0_1px_2px_0_oklch(var(--neutral-overlay)_/_10%)]",
+    variant === "secondary" &&
+      "text-foreground btn-secondary border border-solid border-[oklch(var(--neutral-dark-gray)_/_12%)] shadow-button",
+    variant === "ghost" &&
+      "focus:shadow-[0_1px_2px_0_oklch(var(--neutral-overlay)_/_10%)]",
+    variant === "link" &&
+      "text-primary p-0 rounded-none border-solid border-transparent border hover:border-black/80",
+    size === "md" && "py-1.5 px-3",
+    size === "sm" && "py-0.5 px-2 text-sm",
+    size === "lg" && "py-2 px-4",
+    size === "icon" && "size-9",
+    shape === "default" && "rounded-md",
+    shape === "circle" && "rounded-full",
+    isIconOnly && "aspect-square",
+    className
+  );
+}
 
 function Button({
   className,
@@ -124,4 +136,4 @@ function Button({
 }
 
 export { Button, buttonVariants };
-export type { ButtonProps };
+export type { ButtonProps, ButtonVariant, ButtonSize, ButtonShape };

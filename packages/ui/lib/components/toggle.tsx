@@ -1,42 +1,44 @@
 import * as TogglePrimitive from "@radix-ui/react-toggle";
-import { cva, type VariantProps } from "class-variance-authority";
 import * as React from "react";
 
 import { cn } from "../utils";
 
-const toggleVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium hover:bg-muted hover:text-muted-foreground disabled:pointer-events-none disabled:opacity-50 data-[state=on]:bg-accent data-[state=on]:text-accent-foreground [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0 focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] outline-none transition-[color,box-shadow] aria-invalid:ring-destructive/20 aria-invalid:border-destructive whitespace-nowrap",
-  {
-    variants: {
-      variant: {
-        default: "bg-accent border border-neutral-light-gray",
-        outline:
-          "border border-input bg-transparent shadow-xs hover:bg-accent hover:text-accent-foreground",
-      },
-      size: {
-        default: "h-9 px-2 min-w-9",
-        sm: "h-8 px-1.5 min-w-8",
-        lg: "h-10 px-2.5 min-w-10",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-      size: "default",
-    },
-  }
-);
+type ToggleVariant = "default" | "outline";
+type ToggleSize = "default" | "sm" | "lg";
+
+function toggleVariants({
+  variant = "default",
+  size = "default",
+  className,
+}: {
+  variant?: ToggleVariant;
+  size?: ToggleSize;
+  className?: string;
+} = {}) {
+  return cn(
+    "inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium hover:bg-muted hover:text-muted-foreground disabled:pointer-events-none disabled:opacity-50 data-[state=on]:bg-accent data-[state=on]:text-accent-foreground [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0 focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] outline-none transition-[color,box-shadow] aria-invalid:ring-destructive/20 aria-invalid:border-destructive whitespace-nowrap",
+    variant === "default" && "bg-accent border border-neutral-light-gray",
+    variant === "outline" &&
+      "border border-input bg-transparent shadow-xs hover:bg-accent hover:text-accent-foreground",
+    size === "default" && "h-9 px-2 min-w-9",
+    size === "sm" && "h-8 px-1.5 min-w-8",
+    size === "lg" && "h-10 px-2.5 min-w-10",
+    className
+  );
+}
 
 type ToggleProps = Omit<
   React.ComponentPropsWithoutRef<typeof TogglePrimitive.Root>,
   "pressed" | "onPressedChange"
-> &
-  VariantProps<typeof toggleVariants> & {
-    label: string;
-    description?: string;
-    icon?: string;
-    isActive?: boolean;
-    onClick?: () => void;
-  };
+> & {
+  variant?: ToggleVariant;
+  size?: ToggleSize;
+  label: string;
+  description?: string;
+  icon?: string;
+  isActive?: boolean;
+  onClick?: () => void;
+};
 
 const Toggle = React.forwardRef<
   React.ComponentRef<typeof TogglePrimitive.Root>,
@@ -115,3 +117,4 @@ const Toggle = React.forwardRef<
 );
 
 export { Toggle, toggleVariants };
+export type { ToggleVariant, ToggleSize };

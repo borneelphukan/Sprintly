@@ -1,33 +1,39 @@
-import { cva, type VariantProps } from "class-variance-authority";
 import type { MaterialSymbol } from "material-symbols";
 import { forwardRef } from "react";
 import { cn } from "../utils.ts";
 
 export type IconType = MaterialSymbol;
 
-const iconVariants = cva("material-symbols-outlined leading-none", {
-  variants: {
-    color: {
-      primary: "text-brand-green",
-      secondary: "text-brand-tech-green",
-    },
-    size: {
-      lg: "text-xl!",
-      md: "text-lg!",
-      base: "text-base!",
-      sm: "text-sm!",
-      xs: "text-xs!",
-    },
-  },
-  defaultVariants: {
-    size: "md",
-  },
-});
+type IconColor = "primary" | "secondary";
+type IconSize = "lg" | "md" | "base" | "sm" | "xs";
 
-type IconProps = React.ComponentPropsWithoutRef<"i"> &
-  VariantProps<typeof iconVariants> & {
-    type: IconType;
-  };
+function iconVariants({
+  color,
+  size = "md",
+  className,
+}: {
+  color?: IconColor;
+  size?: IconSize;
+  className?: string;
+} = {}) {
+  return cn(
+    "material-symbols-outlined leading-none",
+    color === "primary" && "text-brand-green",
+    color === "secondary" && "text-brand-tech-green",
+    size === "lg" && "text-xl!",
+    size === "md" && "text-lg!",
+    size === "base" && "text-base!",
+    size === "sm" && "text-sm!",
+    size === "xs" && "text-xs!",
+    className
+  );
+}
+
+type IconProps = React.ComponentPropsWithoutRef<"i"> & {
+  type: IconType;
+  color?: IconColor;
+  size?: IconSize;
+};
 
 const Icon = forwardRef<HTMLElement, IconProps>(
   ({ type, color, size, className, ...props }, ref) => {
@@ -47,3 +53,4 @@ const Icon = forwardRef<HTMLElement, IconProps>(
 );
 
 export { Icon };
+export type { IconColor, IconSize };
