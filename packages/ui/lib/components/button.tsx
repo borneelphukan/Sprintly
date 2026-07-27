@@ -1,139 +1,178 @@
 import * as React from "react";
-import { Slot } from "@radix-ui/react-slot";
+import { Icon } from "./icon";
 
-import { cn } from "../utils";
-import { SpinnerCustom } from "./spinner/spinner";
-import { Icon, type IconType } from "./icon";
+// Simple spinner component
+const Spinner = ({ className = "" }: { className?: string }) => (
+  <svg
+    className={`animate-spin h-4 w-4 ${className}`}
+    xmlns="http://www.w3.org/2000/svg"
+    fill="none"
+    viewBox="0 0 24 24"
+  >
+    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+  </svg>
+);
 
-type ButtonVariant =
-  | "primary"
-  | "success"
-  | "destructive"
-  | "outline"
-  | "secondary"
-  | "ghost"
-  | "link";
-type ButtonSize = "md" | "sm" | "lg" | "icon";
-type ButtonShape = "default" | "circle";
+export type ButtonVariant = 'primary' | 'success' | 'destructive' | 'outline' | 'secondary' | 'ghost' | 'link';
+export type ButtonSize = 'md' | 'sm' | 'lg' | 'icon';
+export type ButtonShape = 'default' | 'circle';
 
-type ButtonProps = React.ComponentProps<"button"> & {
-  asChild?: boolean;
-  isLoading?: boolean;
-  icon?: {
-    left?: IconType;
-    right?: IconType;
-  };
-  label?: string;
+export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
   size?: ButtonSize;
   shape?: ButtonShape;
-};
+  isLoading?: boolean;
+  icon?: {
+    left?: React.ReactNode | string;
+    right?: React.ReactNode | string;
+  };
+  label?: string;
+  asChild?: boolean;
+  href?: string;
+  target?: string;
+}
 
-function buttonVariants({
+export function buttonVariants({
   variant = "primary",
   size = "md",
   shape = "default",
-  isIconOnly,
-  className,
+  className = "",
 }: {
   variant?: ButtonVariant;
   size?: ButtonSize;
   shape?: ButtonShape;
-  isIconOnly?: boolean;
   className?: string;
 } = {}) {
-  return cn(
-    "relative inline-flex items-center justify-center gap-2 h-fit whitespace-nowrap text-base font-medium transition-all disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus:!ring-[2px] focus:!ring-brand-mute-green focus:!ring-offset-2 focus-visible:!ring-[3px] focus-visible:!ring-[#149184] focus-visible:!ring-offset-2 aria-invalid:!ring-red-200 aria-invalid:border-destructive cursor-pointer ease-out",
-    variant === "primary" && "text-neutral-white btn-primary",
-    variant === "success" &&
-      "text-neutral-white bg-gradient-to-b from-green-200 via-green-300 to-green-400 bg-size-[200%_200%] bg-position-[center_-2px] hover:bg-bottom shadow-button border border-solid border-[oklch(var(--neutral-dark-gray)_/_12%)] box-border",
-    variant === "destructive" &&
-      "text-neutral-white bg-gradient-to-b from-red-200 via-red-300 to-red-400 bg-size-[200%_200%] bg-position-[center_-2px] hover:bg-bottom shadow-button border border-solid border-[oklch(var(--neutral-dark-gray)_/_12%)] box-border focus:!ring-red-200 focus-visible:!ring-red-200",
-    variant === "outline" &&
-      "text-foreground border border-dashed border-[oklch(var(--neutral-dark-gray)_/_30%)] shadow-[0_1px_2px_0_oklch(var(--neutral-overlay)_/_10%)]",
-    variant === "secondary" &&
-      "text-foreground btn-secondary border border-solid border-[oklch(var(--neutral-dark-gray)_/_12%)] shadow-button",
-    variant === "ghost" &&
-      "focus:shadow-[0_1px_2px_0_oklch(var(--neutral-overlay)_/_10%)]",
-    variant === "link" &&
-      "text-primary p-0 rounded-none border-solid border-transparent border hover:border-black/80",
-    size === "md" && "py-1.5 px-3",
-    size === "sm" && "py-0.5 px-2 text-sm",
-    size === "lg" && "py-2 px-4",
-    size === "icon" && "size-9",
-    shape === "default" && "rounded-md",
-    shape === "circle" && "rounded-full",
-    isIconOnly && "aspect-square",
-    className
-  );
+  const variantClasses: Record<ButtonVariant, string> = {
+    primary: "text-white bg-blue-500 hover:bg-blue-600",
+    success: "text-white bg-green-500 hover:bg-green-600",
+    destructive: "text-white bg-red-200 hover:bg-red-600",
+    outline: "text-gray-100 border border-gray-400",
+    secondary: "text-white bg-gray-500 hover:bg-gray-400",
+    ghost: "text-gray-100 hover:bg-gray-400/10",
+    link: "text-blue-500 p-0 rounded-none hover:underline",
+  };
+
+  const sizeClasses: Record<ButtonSize, string> = {
+    md: "py-2 px-6",
+    sm: "py-1 px-3 text-sm",
+    lg: "py-3 px-8 text-lg",
+    icon: "size-9 p-2",
+  };
+
+  const shapeClasses: Record<ButtonShape, string> = {
+    default: "rounded-xl",
+    circle: "rounded-full",
+  };
+
+  const baseClasses = "relative inline-flex items-center justify-center gap-2 h-fit whitespace-nowrap text-base font-medium transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50 outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shrink-0 cursor-pointer ease-out";
+
+  return `
+    ${baseClasses}
+    ${variantClasses[variant] || ""}
+    ${sizeClasses[size] || ""}
+    ${shapeClasses[shape] || ""}
+    ${className}
+  `.trim().replace(/\s+/g, ' ');
 }
 
-function Button({
-  className,
-  variant,
-  size,
-  shape,
+const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(({
+  className = "",
+  variant = "primary",
+  size = "md",
+  shape = "default",
   icon,
   isLoading = false,
   asChild = false,
   label,
   children,
+  href,
   ...props
-}: ButtonProps) {
-  const Comp = asChild ? Slot : "button";
+}, ref) => {
   const isEffectivelyDisabled = isLoading || props.disabled;
+  const hasContent = !!label || !!children;
+  const isIconOnly = size === "icon" || (!hasContent && !!(icon?.left || icon?.right));
 
-  const hasText = !!label || !!children;
-  const isIconOnly =
-    size === "icon" || (!hasText && !!(icon?.left || icon?.right));
-
-  const buttonProps: React.ComponentProps<"button"> = { ...props };
-  if (isIconOnly && label && !buttonProps["aria-label"]) {
-    buttonProps["aria-label"] = label;
-  }
-
-  const renderButtonContent = () => {
-    return (
-      <>
-        {icon?.left && <Icon type={icon.left} />}
-        {isIconOnly ? children : label || children}
-        {icon?.right && <Icon type={icon.right} />}
-      </>
-    );
+  const variantClasses: Record<ButtonVariant, string> = {
+    primary: "text-white bg-blue-500 hover:bg-blue-600",
+    success: "text-white bg-green-500 hover:bg-green-600",
+    destructive: "text-white bg-red-200 hover:bg-red-600",
+    outline: "text-gray-100 border border-gray-400",
+    secondary: "text-white bg-gray-500 hover:bg-gray-400",
+    ghost: "text-gray-100 hover:bg-gray-400/10",
+    link: "text-blue-500 p-0 rounded-none hover:underline",
   };
 
-  return (
-    <Comp
-      data-slot="button"
-      className={cn(
-        buttonVariants({
-          variant,
-          size,
-          shape,
-          isIconOnly,
-          className,
-        })
-      )}
-      disabled={isEffectivelyDisabled}
-      {...buttonProps}
-    >
-      <div
-        className={cn(
-          "flex items-center justify-center gap-2 transition-opacity duration-200",
-          isLoading && "opacity-0 pointer-events-none",
-          isEffectivelyDisabled && !isLoading && "opacity-50"
-        )}
+  const sizeClasses: Record<ButtonSize, string> = {
+    md: "py-2 px-6",
+    sm: "py-1 px-3 text-sm",
+    lg: "py-3 px-8 text-lg",
+    icon: "size-9 p-2",
+  };
+
+  const shapeClasses: Record<ButtonShape, string> = {
+    default: "rounded-xl",
+    circle: "rounded-full",
+  };
+
+  const baseClasses = "relative inline-flex items-center justify-center gap-2 h-fit whitespace-nowrap text-base font-medium transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50 outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shrink-0 cursor-pointer ease-out";
+
+  const combinedClassName = `
+    ${baseClasses}
+    ${variantClasses[variant]}
+    ${sizeClasses[size]}
+    ${shapeClasses[shape]}
+    ${isIconOnly ? "aspect-square" : ""}
+    ${className}
+  `.trim().replace(/\s+/g, ' ');
+
+  const renderIconNode = (iconNode?: React.ReactNode | string) => {
+    if (!iconNode) return null;
+    if (typeof iconNode === "string") {
+      return <Icon type={iconNode as any} size="sm" />;
+    }
+    return iconNode;
+  };
+
+  const content = (
+    <div className={`flex items-center justify-center gap-2 transition-opacity duration-200 ${isLoading ? "opacity-0" : ""}`}>
+      {renderIconNode(icon?.left)}
+      {isIconOnly ? children : label || children}
+      {renderIconNode(icon?.right)}
+    </div>
+  );
+
+  if (href) {
+    return (
+      <a
+        href={href}
+        className={combinedClassName}
+        {...props as any}
       >
-        {renderButtonContent()}
-      </div>
+        {content}
+      </a>
+    );
+  }
+
+  return (
+    <button
+      ref={ref}
+      className={combinedClassName}
+      disabled={isEffectivelyDisabled}
+      {...props}
+    >
+      {content}
       {isLoading && (
         <div className="absolute inset-0 flex items-center justify-center">
-          <SpinnerCustom />
+          <Spinner />
         </div>
       )}
-    </Comp>
+    </button>
   );
-}
+});
 
-export { Button, buttonVariants };
-export type { ButtonProps, ButtonVariant, ButtonSize, ButtonShape };
+Button.displayName = "Button";
+
+export { Button };
+export default Button;

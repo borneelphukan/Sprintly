@@ -1,22 +1,8 @@
 import React, { useState } from "react";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faSearch,
-  faHouse,
-  faBriefcase,
-  faInbox,
-  faUsers,
-  faEnvelope,
-  faGear,
-  faChevronDown,
-  faChevronUp,
-  faChevronRight,
-  faCircleNotch,
-} from "@fortawesome/free-solid-svg-icons";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/router";
-import { Button } from "@guwahati-jobs/ui";
+import { Button, Icon, IconType } from "@guwahati-jobs/ui";
 
 interface RecruiterSidebarProps {
   user?: {
@@ -34,11 +20,19 @@ const RecruiterSidebar = ({ user }: RecruiterSidebarProps) => {
   const [isMailboxOpen, setIsMailboxOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
 
-  const menuItems = [
-    { label: "Dashboard", icon: faHouse, href: "/onboarding/dashboard" },
+  const menuItems: Array<{
+    label: string;
+    icon: IconType;
+    href?: string;
+    hasDropdown?: boolean;
+    isOpen?: boolean;
+    setIsOpen?: (open: boolean) => void;
+    subItems?: Array<{ label: string; href: string }>;
+  }> = [
+    { label: "Dashboard", icon: "home", href: "/onboarding/dashboard" },
     {
       label: "Jobs",
-      icon: faBriefcase,
+      icon: "work",
       hasDropdown: true,
       isOpen: isJobsOpen,
       setIsOpen: setIsJobsOpen,
@@ -50,7 +44,7 @@ const RecruiterSidebar = ({ user }: RecruiterSidebarProps) => {
     },
     {
       label: "Applications",
-      icon: faInbox,
+      icon: "inbox",
       hasDropdown: true,
       isOpen: isApplicationsOpen,
       setIsOpen: setIsApplicationsOpen,
@@ -60,10 +54,10 @@ const RecruiterSidebar = ({ user }: RecruiterSidebarProps) => {
         { label: "Rejected", href: "/recruiter/applications/rejected" },
       ],
     },
-    { label: "Talent Pool", icon: faUsers, href: "/onboarding/talent-pool" },
+    { label: "Talent Pool", icon: "group", href: "/onboarding/talent-pool" },
     {
       label: "Mailbox",
-      icon: faEnvelope,
+      icon: "mail",
       hasDropdown: true,
       isOpen: isMailboxOpen,
       setIsOpen: setIsMailboxOpen,
@@ -73,7 +67,7 @@ const RecruiterSidebar = ({ user }: RecruiterSidebarProps) => {
         { label: "Scheduled", href: "/recruiter/mailbox/scheduled" },
       ],
     },
-    { label: "Settings", icon: faGear, href: "/settings/company/details" },
+    { label: "Settings", icon: "settings", href: "/settings/company/details" },
   ];
 
   const handleLogout = () => {
@@ -97,7 +91,7 @@ const RecruiterSidebar = ({ user }: RecruiterSidebarProps) => {
         className="flex items-center justify-between px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-lg transition-colors"
       >
         <span>Help & Support</span>
-        <FontAwesomeIcon icon={faChevronRight} className="w-3 h-3 text-gray-400" />
+        <Icon type="chevron_right" size="xs" className="text-gray-400" />
       </Link>
       
       <Link
@@ -147,8 +141,8 @@ const RecruiterSidebar = ({ user }: RecruiterSidebarProps) => {
 
       {/* Search Bar */}
       <div className="relative mb-6">
-        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-          <FontAwesomeIcon icon={faSearch} className="w-4 h-4" />
+        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+          <Icon type="search" size="sm" />
         </div>
         <input
           type="text"
@@ -171,17 +165,19 @@ const RecruiterSidebar = ({ user }: RecruiterSidebarProps) => {
                     className="flex items-center justify-between p-3 rounded-lg transition-colors text-gray-700 font-medium hover:bg-gray-400 w-full"
                   >
                     <div className="flex items-center">
-                      <FontAwesomeIcon
-                        icon={item.icon}
-                        className="w-5 h-5 flex-shrink-0"
+                      <Icon
+                        type={item.icon}
+                        size="md"
+                        className="flex-shrink-0"
                       />
                       <span className="whitespace-nowrap ml-4">
                         {item.label}
                       </span>
                     </div>
-                    <FontAwesomeIcon
-                      icon={faChevronDown}
-                      className={`w-2 h-2 transition-transform duration-200 ${
+                    <Icon
+                      type="keyboard_arrow_down"
+                      size="xs"
+                      className={`transition-transform duration-200 ${
                         item.isOpen ? "rotate-180" : ""
                       }`}
                     />
@@ -213,9 +209,10 @@ const RecruiterSidebar = ({ user }: RecruiterSidebarProps) => {
                       : "text-gray-700 hover:bg-gray-400"
                   }`}
                 >
-                  <FontAwesomeIcon
-                    icon={item.icon}
-                    className="w-5 h-5 flex-shrink-0"
+                  <Icon
+                    type={item.icon}
+                    size="md"
+                    className="flex-shrink-0"
                   />
                   <span className="whitespace-nowrap ml-4">{item.label}</span>
                 </Link>
@@ -230,9 +227,10 @@ const RecruiterSidebar = ({ user }: RecruiterSidebarProps) => {
               className="flex items-center justify-between p-3 rounded-lg transition-colors font-medium bg-gray-400 hover:bg-gray-400"
             >
               <div className="flex items-center">
-                <FontAwesomeIcon
-                  icon={faCircleNotch}
-                  className="w-5 h-5 flex-shrink-0 animate-spin-slow"
+                <Icon
+                  type="progress_activity"
+                  size="md"
+                  className="flex-shrink-0 animate-spin"
                 />
                 <span className="whitespace-nowrap ml-4">Setup</span>
               </div>
@@ -271,9 +269,9 @@ const RecruiterSidebar = ({ user }: RecruiterSidebarProps) => {
                     : "Borneel P."}
                 </span>
               </div>
-              <FontAwesomeIcon
-                icon={isUserMenuOpen ? faChevronUp : faChevronDown}
-                className="w-2 h-2"
+              <Icon
+                type={isUserMenuOpen ? "keyboard_arrow_up" : "keyboard_arrow_down"}
+                size="xs"
               />
             </div>
           </div>
@@ -284,4 +282,3 @@ const RecruiterSidebar = ({ user }: RecruiterSidebarProps) => {
 };
 
 export default RecruiterSidebar;
-

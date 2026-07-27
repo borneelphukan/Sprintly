@@ -1,18 +1,24 @@
 import React, { useState } from "react";
-import Image from "next/image";
 import { useRouter } from "next/router";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
-  faChevronRight,
-  faXmark,
-  faBuilding,
-  faPlus,
-  faCamera,
-  faPerson,
-} from "@fortawesome/free-solid-svg-icons";
-import { Button } from "@guwahati-jobs/ui";
-import { Input, TextArea } from "@guwahati-jobs/ui";
-import Dropdown from "@/components/ui/Dropdown";
+  Button,
+  Input,
+  TextArea,
+  Icon,
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  AlertDialog,
+  AlertDialogTrigger,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogAction,
+  AlertDialogCancel,
+} from "@guwahati-jobs/ui";
 
 const CompanyDetailsPage = () => {
   const router = useRouter();
@@ -23,8 +29,6 @@ const CompanyDetailsPage = () => {
   const [country] = useState("India");
   const [about, setAbout] = useState("");
   const [mission, setMission] = useState("");
-  const [benefits, setBenefits] = useState("");
-  const [values, setValues] = useState("");
   const [isDeletionExpanded, setIsDeletionExpanded] = useState(false);
 
   const initialData = {
@@ -34,7 +38,7 @@ const CompanyDetailsPage = () => {
     industry: "",
   };
 
-  const hasChanges = 
+  const hasChanges =
     companyName !== initialData.companyName ||
     website !== initialData.website ||
     employees !== initialData.employees ||
@@ -59,11 +63,11 @@ const CompanyDetailsPage = () => {
       {/* Settings Sidebar */}
       <aside className="w-72 flex flex-shrink-0 flex-col pt-6 bg-gray-50">
         <div className="px-6 mb-8">
-          <button 
+          <button
             onClick={() => router.back()}
             className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 px-3 py-1.5 border border-gray-300 rounded-lg text-sm font-medium transition-colors"
           >
-            <FontAwesomeIcon icon={faXmark} className="w-3.5 h-3.5" />
+            <Icon type="close" size="xs" />
             <span>Close</span>
           </button>
         </div>
@@ -74,7 +78,7 @@ const CompanyDetailsPage = () => {
 
         <nav className="flex-1 px-3 space-y-0.5">
           <div className="px-3 mb-2 flex items-center space-x-2 text-xs font-bold uppercase tracking-wider mt-4">
-            <FontAwesomeIcon icon={faBuilding} className="w-3 h-3" />
+            <Icon type="domain" size="xs" />
             <span>Graminate</span>
           </div>
           {sidebarItems.map((item) => (
@@ -84,11 +88,10 @@ const CompanyDetailsPage = () => {
                 if (item.label === "Company Details") router.push("/settings/company/details");
                 if (item.label === "Career Page") router.push("/settings/company/career-page");
               }}
-              className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                item.active
-                  ? "bg-white bg-gray-300"
-                  : "text-gray-600 hover:bg-gray-400"
-              }`}
+              className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors ${item.active
+                ? "bg-white bg-gray-300"
+                : "text-gray-600 hover:bg-gray-400"
+                }`}
             >
               <span>{item.label}</span>
             </button>
@@ -103,9 +106,9 @@ const CompanyDetailsPage = () => {
           <div className="flex items-center justify-between mb-8">
             <div className="space-y-1">
               <div className="flex items-center space-x-2 text-xs font-medium">
-                <FontAwesomeIcon icon={faBuilding} className="w-3 h-3" />
+                <Icon type="domain" size="xs" />
                 <span>Graminate</span>
-                <FontAwesomeIcon icon={faChevronRight} className="w-2 h-2" />
+                <Icon type="chevron_right" size="xs" />
               </div>
               <h1 className="text-2xl font-bold text-gray-900">Company Details</h1>
             </div>
@@ -122,13 +125,18 @@ const CompanyDetailsPage = () => {
               <h3 className="text-lg">Company logo</h3>
               <div className="flex items-start space-x-6">
                 <div className="w-20 h-20 bg-gray-400 rounded-full flex items-center justify-center">
-                  <FontAwesomeIcon icon={faCamera} className="w-6 h-6" />
+                  <Icon type="photo_camera" size="lg" />
                 </div>
-                <div className="space-y-3 pt-2">
-                  <button className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors">
-                    Upload logo
-                  </button>
-                  <p className="text-xs leading-tight">
+                <div className="space-y-1">
+                  <div className="flex space-x-3">
+                    <button className="text-blue-600 text-sm font-medium hover:underline">
+                      Upload Logo
+                    </button>
+                    <button className="text-red-600 text-sm font-medium hover:underline">
+                      Delete Logo
+                    </button>
+                  </div>
+                  <p className="text-xs text-gray-500">
                     The picture must be at least 224×224px
                   </p>
                 </div>
@@ -138,14 +146,14 @@ const CompanyDetailsPage = () => {
             {/* Company Information Section */}
             <section className="space-y-8">
               <h3 className="text-lg">Company information</h3>
-              
+
               <div className="max-w-2xl space-y-6">
                 <Input
                   label="Company name"
                   id="companyName"
                   required
                   value={companyName}
-                  onChange={(e) => setCompanyName(e.target.value)}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => setCompanyName(e.target.value)}
                   placeholder="Enter company name"
                 />
 
@@ -154,52 +162,84 @@ const CompanyDetailsPage = () => {
                   id="website"
                   required
                   value={website}
-                  onChange={(e) => setWebsite(e.target.value)}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => setWebsite(e.target.value)}
                   placeholder="https://e.g. example.com"
                 />
 
-                <div className="grid grid-cols-1 gap-6">
-                  <Dropdown
-                    label="Number of employees *"
-                    items={["1-10", "11-50", "51-200", "201-500", "500+"]}
-                    selected={employees}
-                    onSelect={setEmployees}
-                    placeholder="Number of employees"
-                    width="100%"
-                    className="!w-full"
-                  />
-
-                  <Dropdown
-                    label="Industry *"
-                    items={["Engineering", "Marketing", "Sales", "HR", "Design", "Customer Support", "Operations"]}
-                    selected={industry}
-                    onSelect={setIndustry}
-                    placeholder="Select an industry"
-                    width="100%"
-                    className="!w-full"
-                  />
-
-                  <Input
-                    label="Country"
-                    id="country"
-                    value={country}
-                    onChange={() => {}}
-                    readOnly
-                    disabled
-                  />
+                <div className="flex flex-col gap-1.5 w-full">
+                  <label className="text-sm font-medium text-gray-700">Number of employees</label>
+                  <DropdownMenu className="w-full">
+                    <DropdownMenuTrigger className="w-full border border-gray-400 text-gray-900 text-sm px-3 py-2 rounded-xl flex justify-between items-center bg-white outline-none focus:ring-2 focus:ring-blue-500">
+                      <span>{employees || "Select employees"}</span>
+                      <Icon type="keyboard_arrow_down" size="xs" className="text-gray-400" />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent className="w-full min-w-[200px]">
+                      {["1-10", "11-50", "51-200", "201-500", "500+"].map((item) => (
+                        <DropdownMenuItem
+                          key={item}
+                          onClick={() => setEmployees(item)}
+                          className={employees === item ? "bg-blue-50 font-medium text-blue-600" : ""}
+                        >
+                          {item}
+                        </DropdownMenuItem>
+                      ))}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </div>
+
+                <div className="flex flex-col gap-1.5 w-full">
+                  <label className="text-sm font-medium text-gray-700">Industry</label>
+                  <DropdownMenu className="w-full">
+                    <DropdownMenuTrigger className="w-full border border-gray-400 text-gray-900 text-sm px-3 py-2 rounded-xl flex justify-between items-center bg-white outline-none focus:ring-2 focus:ring-blue-500">
+                      <span>{industry || "Select industry"}</span>
+                      <Icon type="keyboard_arrow_down" size="xs" className="text-gray-400" />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent className="w-full min-w-[200px]">
+                      {["Technology", "Finance", "Healthcare", "Education", "Other"].map((item) => (
+                        <DropdownMenuItem
+                          key={item}
+                          onClick={() => setIndustry(item)}
+                          className={industry === item ? "bg-blue-50 font-medium text-blue-600" : ""}
+                        >
+                          {item}
+                        </DropdownMenuItem>
+                      ))}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+
+                <Input
+                  label="Country"
+                  id="country"
+                  value={country}
+                  onChange={() => { }}
+                  readOnly
+                  disabled
+                />
               </div>
             </section>
+
+            <hr className="border-gray-400" />
 
             <section className="space-y-3">
               <h3 className="text-lg">Social Media</h3>
               <div className="max-w-2xl">
-                <Dropdown
-                  selected="Add new profile"
-                  icon={<FontAwesomeIcon icon={faPlus} className="w-3.5 h-3.5" />}
-                  items={["LinkedIn", "Twitter", "Facebook", "Instagram"]}
-                  onSelect={() => {}}
-                />
+                <DropdownMenu className="w-full">
+                  <DropdownMenuTrigger className="w-full border border-gray-400 text-gray-900 text-sm px-3 py-2 rounded-xl flex justify-between items-center bg-white outline-none focus:ring-2 focus:ring-blue-500">
+                    <span className="flex items-center gap-2">
+                      <Icon type="add" size="xs" />
+                      <span>Add new profile</span>
+                    </span>
+                    <Icon type="keyboard_arrow_down" size="xs" className="text-gray-400" />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent className="w-full min-w-[200px]">
+                    {["LinkedIn", "Twitter", "Facebook", "Instagram"].map((item) => (
+                      <DropdownMenuItem key={item}>
+                        {item}
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </div>
             </section>
 
@@ -218,7 +258,7 @@ const CompanyDetailsPage = () => {
                     id="about"
                     label="About your company"
                     value={about}
-                    onChange={(e) => setAbout(e.target.value.substring(0, 1000))}
+                    onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setAbout(e.target.value.substring(0, 1000))}
                     placeholder="Describe your company"
                   />
                 </div>
@@ -232,38 +272,10 @@ const CompanyDetailsPage = () => {
                     id="mission"
                     label="Mission"
                     value={mission}
-                    onChange={(e) => setMission(e.target.value.substring(0, 1000))}
+                    onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setMission(e.target.value.substring(0, 1000))}
                     placeholder="Describe the mission of your company"
                   />
                 </div>
-              </div>
-            </section>
-
-            <hr className="border-gray-400" />
-
-            {/* Benefits & values Section */}
-            <section className="space-y-8">
-              <h3 className="text-lg font-medium">Benefits & values</h3>
-              <div className="max-w-2xl space-y-6">
-                <Dropdown
-                  label="Benefits"
-                  placeholder="Select your company benefits"
-                  items={["Health Insurance", "Paid Time Off", "Remote Work", "Flexible Hours", "Parental Leave"]}
-                  selected={benefits}
-                  onSelect={setBenefits}
-                  width="100%"
-                  className="!w-full"
-                />
-
-                <Dropdown
-                  label="Values"
-                  placeholder="Select your company values"
-                  items={["Integrity", "Innovation", "Inclusion", "Transparency", "Customer First"]}
-                  selected={values}
-                  onSelect={setValues}
-                  width="100%"
-                  className="!w-full"
-                />
               </div>
             </section>
 
@@ -276,19 +288,37 @@ const CompanyDetailsPage = () => {
                 <p className="text-sm text-gray-700 leading-relaxed">
                   This section allows you to permanently remove your account from our platform. If you no longer wish to use our services, you can initiate the account deletion process here. Please note that this action is irreversible and will result in the deletion of all your personal data associated with the account.
                 </p>
-                <button 
+                <button
                   onClick={() => setIsDeletionExpanded(!isDeletionExpanded)}
                   className="text-blue-600 text-sm font-medium hover:underline focus:outline-none"
                 >
                   {isDeletionExpanded ? "Show less" : "Show more"}
                 </button>
-                
+
                 {isDeletionExpanded && (
                   <div className="pt-4">
-                    <Button
-                      label="Delete Account"
-                      variant="destructive"
-                    />
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button label="Delete Account" variant="destructive" />
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            This action cannot be undone. All company profile information, job postings, and applicant data will be permanently removed.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogAction
+                            className="bg-red-200 text-white hover:bg-red-600"
+                            onClick={() => console.log("Company account deleted")}
+                          >
+                            Delete Account
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
                   </div>
                 )}
               </div>

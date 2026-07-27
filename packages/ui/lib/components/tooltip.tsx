@@ -1,109 +1,105 @@
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import * as React from "react";
-import { forwardRef, createContext, useContext } from "react";
+import React, { createContext, useContext, useState, useRef } from 'react';
 
-import { cn } from "../utils";
+interface TooltipContextType {
+  isOpen: boolean;
+  setIsOpen: (v: boolean) => void;
+  delayDuration: number;
+}
+const TooltipContext = createContext<TooltipContextType | null>(null);
 
-const TooltipProvider = ({
-  delayDuration = 0,
-  ...props
-}: React.ComponentProps<typeof TooltipPrimitive.Provider>) => (
-  <TooltipPrimitive.Provider delayDuration={delayDuration} {...props} />
-);
-
-type TooltipContextType = {
-  side?: "top" | "right" | "bottom" | "left";
+export const TooltipProvider = ({ children }: { children: React.ReactNode }) => {
+  return <>{children}</>;
 };
 
-const TooltipContext = createContext<TooltipContextType>({});
-
-type TooltipProps = React.ComponentProps<typeof TooltipPrimitive.Root> & {
-  side?: "top" | "right" | "bottom" | "left";
+export const Tooltip = ({
+  children,
+  delayDuration = 200
+}: {
+  children: React.ReactNode;
+  delayDuration?: number;
+}) => {
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <TooltipContext.Provider value={{ isOpen, setIsOpen, delayDuration }}>
+      <div className="relative inline-flex items-center justify-center">
+        {children}
+      </div>
+    </TooltipContext.Provider>
+  );
 };
 
-const Tooltip = ({ side, ...props }: TooltipProps) => (
-  <TooltipContext.Provider value={{ side }}>
-    <TooltipPrimitive.Root {...props} />
-  </TooltipContext.Provider>
-);
+export const TooltipTrigger = ({ children }: { children: React.ReactElement<any> }) => {
+  const ctx = useContext(TooltipContext);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-const TooltipTrigger = ({
-  ...props
-}: React.ComponentProps<typeof TooltipPrimitive.Trigger>) => (
-  <TooltipPrimitive.Trigger {...props} />
-);
+  const handleMouseEnter = () => {
+    timeoutRef.current = setTimeout(() => {
+      ctx?.setIsOpen(true);
+    }, ctx?.delayDuration || 0);
+  };
 
-type TooltipContentProps = React.ComponentPropsWithoutRef<
-  typeof TooltipPrimitive.Content
-> & {
+  const handleMouseLeave = () => {
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    ctx?.setIsOpen(false);
+  };
+
+  if (!ctx || !children) return children;
+
+  return React.cloneElement(children, {
+    onMouseEnter: (e: any) => {
+      handleMouseEnter();
+      if (children.props && typeof children.props.onMouseEnter === 'function') {
+        children.props.onMouseEnter(e);
+      }
+    },
+    onMouseLeave: (e: any) => {
+      handleMouseLeave();
+      if (children.props && typeof children.props.onMouseLeave === 'function') {
+        children.props.onMouseLeave(e);
+      }
+    },
+  } as any);
+};
+
+export const TooltipContent = ({
+  children,
+  side = 'top',
+  className = '',
+  header,
+  content
+}: {
+  children?: React.ReactNode;
+  side?: 'top' | 'right' | 'bottom' | 'left';
+  className?: string;
   header?: React.ReactNode;
   content?: React.ReactNode;
+}) => {
+  const ctx = useContext(TooltipContext);
+  if (!ctx || !ctx.isOpen) return null;
+
+  const sideClasses = {
+    top: 'bottom-full left-1/2 -translate-x-1/2 mb-2',
+    bottom: 'top-full left-1/2 -translate-x-1/2 mt-2',
+    left: 'right-full top-1/2 -translate-y-1/2 mr-2',
+    right: 'left-full top-1/2 -translate-y-1/2 ml-2',
+  };
+
+  const arrowClasses = {
+    top: 'top-full left-1/2 -translate-x-1/2 border-t-gray-900 border-l-transparent border-r-transparent border-b-transparent',
+    bottom: 'bottom-full left-1/2 -translate-x-1/2 border-b-gray-900 border-l-transparent border-r-transparent border-t-transparent',
+    left: 'left-full top-1/2 -translate-y-1/2 border-l-gray-900 border-t-transparent border-b-transparent border-r-transparent',
+    right: 'right-full top-1/2 -translate-y-1/2 border-r-gray-900 border-t-transparent border-b-transparent border-l-transparent',
+  };
+
+  return (
+    <div
+      className={`absolute z-50 px-3 py-2 text-sm rounded-lg bg-gray-900 text-white shadow-lg animate-in fade-in zoom-in-95 duration-200 ${sideClasses[side]} ${className}`}
+      style={{ maxWidth: '288px' }}
+    >
+      {header && <div className="mb-1 font-semibold">{header}</div>}
+      {content && <p className="text-gray-200 leading-relaxed">{content}</p>}
+      {!header && !content && children}
+      <div className={`absolute w-0 h-0 border-[5px] ${arrowClasses[side]}`} />
+    </div>
+  );
 };
-
-const TooltipContent = forwardRef<
-  React.ComponentRef<typeof TooltipPrimitive.Content>,
-  TooltipContentProps
->(
-  (
-    {
-      className,
-      sideOffset = 0,
-      side: propSide,
-      header,
-      content,
-      children,
-      ...props
-    },
-    ref
-  ) => {
-    const { side: contextSide } = useContext(TooltipContext);
-
-    const side = propSide ?? contextSide;
-
-    return (
-      <TooltipPrimitive.Portal>
-        <TooltipPrimitive.Content
-          ref={ref}
-          sideOffset={sideOffset}
-          side={side}
-          className={cn(
-            "z-50 px-3 py-2 text-sm",
-            "rounded-lg bg-popover text-popover-foreground border border-neutral-dark-gray/20",
-            "animate-in fade-in-0 zoom-in-95",
-            "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
-            "data-[side=bottom]:slide-in-from-top-2",
-            "data-[side=left]:slide-in-from-right-2",
-            "data-[side=right]:slide-in-from-left-2",
-            "data-[side=top]:slide-in-from-bottom-2",
-            className
-          )}
-          style={{ maxWidth: "288px" }}
-          {...props}
-        >
-          {header && (
-            <div className="mb-1.5 font-semibold text-popover-foreground">
-              {header}
-            </div>
-          )}
-          {content && (
-            <p
-              className={cn(
-                header
-                  ? "text-popover-foreground/90"
-                  : "text-popover-foreground"
-              )}
-            >
-              {content}
-            </p>
-          )}
-
-          {!header && !content && children}
-
-          <TooltipPrimitive.Arrow className="bg-popover fill-popover border border-neutral-light-gray z-50 size-2.5 translate-y-[calc(-50%_-_2px)] rotate-45 rounded-[2px] [clip-path:polygon(14%_100%,100%_14%,100%_100%)]" />
-        </TooltipPrimitive.Content>
-      </TooltipPrimitive.Portal>
-    );
-  }
-);
-
-export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider };

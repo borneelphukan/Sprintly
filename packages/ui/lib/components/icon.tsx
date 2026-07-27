@@ -1,49 +1,47 @@
 import type { MaterialSymbol } from "material-symbols";
 import { forwardRef } from "react";
-import { cn } from "../utils.ts";
 
 export type IconType = MaterialSymbol;
+export type IconColor = 'primary' | 'secondary' | 'default';
+export type IconSize = 'lg' | 'md' | 'base' | 'sm' | 'xs';
 
-type IconColor = "primary" | "secondary";
-type IconSize = "lg" | "md" | "base" | "sm" | "xs";
-
-function iconVariants({
-  color,
-  size = "md",
-  className,
-}: {
-  color?: IconColor;
-  size?: IconSize;
-  className?: string;
-} = {}) {
-  return cn(
-    "material-symbols-outlined leading-none",
-    color === "primary" && "text-brand-green",
-    color === "secondary" && "text-brand-tech-green",
-    size === "lg" && "text-xl!",
-    size === "md" && "text-lg!",
-    size === "base" && "text-base!",
-    size === "sm" && "text-sm!",
-    size === "xs" && "text-xs!",
-    className
-  );
-}
-
-type IconProps = React.ComponentPropsWithoutRef<"i"> & {
+export interface IconProps extends React.ComponentPropsWithoutRef<"i"> {
   type: IconType;
   color?: IconColor;
   size?: IconSize;
-};
+}
 
 const Icon = forwardRef<HTMLElement, IconProps>(
-  ({ type, color, size, className, ...props }, ref) => {
+  ({ type, color = 'default', size = 'md', className = "", ...props }, ref) => {
+
+    const colorClasses: Record<IconColor, string> = {
+      primary: "text-green-100",
+      secondary: "text-green-200",
+      default: "",
+    };
+
+    const sizeClasses: Record<IconSize, string> = {
+      lg: "text-xl",
+      md: "text-lg",
+      base: "text-base",
+      sm: "text-sm",
+      xs: "text-xs",
+    };
+
+    const baseClasses = "material-symbols-outlined leading-none";
+
+    const combinedClassName = `
+      ${baseClasses}
+      ${colorClasses[color]}
+      ${sizeClasses[size]}
+      ${props.onClick ? "cursor-pointer" : ""}
+      ${className}
+    `.trim().replace(/\s+/g, ' ');
+
     return (
       <i
         ref={ref}
-        className={cn(
-          iconVariants({ color, size, className }),
-          props.onClick && "cursor-pointer"
-        )}
+        className={combinedClassName}
         {...props}
       >
         {type}
@@ -52,5 +50,6 @@ const Icon = forwardRef<HTMLElement, IconProps>(
   }
 );
 
+Icon.displayName = "Icon";
+
 export { Icon };
-export type { IconColor, IconSize };

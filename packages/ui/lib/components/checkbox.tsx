@@ -1,7 +1,6 @@
 import { forwardRef, useId } from "react";
 import * as CheckboxPrimitive from "@radix-ui/react-checkbox";
 import { CheckIcon } from "lucide-react";
-import { cn } from "../utils";
 
 export type CheckboxProps = Omit<
   React.ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root>,
@@ -24,10 +23,7 @@ const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(
 
     return (
       <div
-        className={cn(
-          "flex flex-col gap-2",
-          disabled && "cursor-not-allowed opacity-50"
-        )}
+        className={`flex flex-col gap-2 ${disabled ? "cursor-not-allowed opacity-50" : ""}`.trim()}
       >
         <div className="flex items-start gap-2">
           <CheckboxPrimitive.Root
@@ -36,12 +32,12 @@ const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(
             disabled={disabled}
             aria-invalid={!!error}
             aria-describedby={[hintId, errorId].filter(Boolean).join(" ")}
-            className={cn(
-              "peer mt-0.5 size-3.5 shrink-0 rounded-sm border [border-color:rgba(102,102,102,0.30)] hover:cursor-pointer",
-              "focus-visible:outline-none focus:!ring-[2px] focus:!ring-brand-mute-green focus:!ring-offset-2 focus-visible:!ring-[2px] focus-visible:!ring-brand-mute-green focus-visible:!ring-offset-2",
-              "data-[state=checked]:bg-[#149184] data-[state=checked]:text-primary-foreground",
-              "aria-invalid:!ring-red-200 aria-invalid:border-destructive"
-            )}
+            className={`
+              peer mt-0.5 size-3.5 shrink-0 rounded-sm border [border-color:rgba(102,102,102,0.30)] hover:cursor-pointer
+              focus-visible:outline-none focus:!ring-[2px] focus:!ring-green-200 focus:!ring-offset-2 focus-visible:!ring-[2px] focus-visible:!ring-green-200 focus-visible:!ring-offset-2
+              data-[state=checked]:bg-[#149184] data-[state=checked]:text-primary-foreground
+              aria-invalid:!ring-red-200 aria-invalid:border-destructive
+            `.trim().replace(/\s+/g, ' ')}
             {...props}
           >
             <CheckboxPrimitive.Indicator
@@ -62,7 +58,7 @@ const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(
               </label>
             )}
             {hint && (
-              <p id={hintId} className="text-xs text-muted-foreground">
+              <p id={hintId} className="text-xs text-gray-200">
                 {hint}
               </p>
             )}

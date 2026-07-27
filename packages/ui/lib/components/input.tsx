@@ -1,15 +1,12 @@
 import { forwardRef, useState } from "react";
-import { cn } from "../utils";
-import { Icon, type IconType } from "./icon";
-import { Button } from "./button";
-import { Layout } from "./layout";
+import { Icon } from './icon';
+import Button from "./button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "./dropdownMenu";
-import type { CountryCode } from "../types";
 
 type DropdownConfig = {
   value: React.ReactNode;
@@ -21,8 +18,8 @@ type InputProps = React.ComponentPropsWithoutRef<"input"> & {
   id: string;
   label: string;
   icon?: {
-    left?: IconType;
-    right?: IconType;
+    left?: React.ReactNode | string;
+    right?: React.ReactNode | string;
   };
   dropdown?: {
     left?: DropdownConfig;
@@ -40,11 +37,6 @@ type InputProps = React.ComponentPropsWithoutRef<"input"> & {
   options?: string[];
   selectedOption?: string;
   onOptionChange?: (option: string) => void;
-  countryCode?: {
-    selected: CountryCode;
-    options: CountryCode[];
-    onSelect: (country: CountryCode) => void;
-  };
 };
 
 const Input = forwardRef<HTMLInputElement, InputProps>(
@@ -64,7 +56,6 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
       options,
       selectedOption,
       onOptionChange,
-      countryCode,
       type,
       value,
       ...props
@@ -91,55 +82,46 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
 
     const inputType = (() => {
       if (options) return "number";
-      if (countryCode) return "tel";
       if (type === "password") return showPassword ? "text" : "password";
       return type;
     })();
 
     const isPasswordField = type === "password";
 
+
+
     return (
-      <Layout
-        ref={ref}
-        className={disabled ? "cursor-not-allowed opacity-50" : ""}
-      >
+      <div className={`flex flex-col gap-1.5 group/input ${disabled ? "cursor-not-allowed opacity-50" : ""}`}>
         <label
-          className={cn(
-            "flex flex-col gap-1.5 group/input",
-            disabled && "pointer-events-none"
-          )}
+          className={`flex flex-col gap-1.5 ${disabled ? "pointer-events-none" : ""}`}
           htmlFor={id}
         >
           <span
             className={
               hideLabel
                 ? "sr-only"
-                : "text-neutral-gray font-medium text-sm group-focus-within/input:text-neutral-dark-gray"
+                : "text-gray-100 font-medium text-sm group-focus-within/input:text-gray-100"
             }
           >
             {label}
             {required && <span className="text-red-200 ml-1">*</span>}
           </span>
           <div
-            className={cn(
-              "flex flex-row gap-2 items-center py-2 px-3 rounded-lg border-1 border-neutral-light-gray/40 shadow-xs shadow-black/20 transition-colors",
-              error && "border-red-200",
-              "group-focus-within/input:!ring-[2px] group-focus-within/input:!ring-offset-2",
-              error
+            className={`flex flex-row gap-2 items-center py-2 px-3 rounded-lg border border-gray-400 shadow-xs shadow-black/20 transition-colors ${error ? "border-red-200" : ""
+              } group-focus-within/input:!ring-[2px] group-focus-within/input:!ring-offset-2 ${error
                 ? "group-focus-within/input:!ring-red-200"
-                : "group-focus-within/input:!ring-brand-mute-green",
-              className
-            )}
+                : "group-focus-within/input:!ring-blue-500"
+              } ${className || ""}`}
           >
             {dropdown?.left && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <button
                     type="button"
-                    className="text-neutral-gray text-sm font-medium shrink-0 flex items-center gap-1 hover:text-neutral-dark-gray transition-colors focus:outline-none"
+                    className="text-gray-100 text-sm font-medium shrink-0 flex items-center gap-1 hover:text-gray-100 transition-colors focus:outline-none"
                   >
                     {dropdown.left.value}
-                    <Icon type="arrow_drop_down" className="size-4" />
+                    <Icon type="arrow_drop_down" className="text-[16px]" />
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="start">
@@ -155,51 +137,19 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
               </DropdownMenu>
             )}
 
-            {countryCode && (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button
-                    type="button"
-                    className="flex items-center gap-1 pr-2 border-r border-neutral-light-gray/40 mr-2 text-sm font-medium hover:text-neutral-dark-gray transition-colors focus:outline-none"
-                  >
-                    <span>
-                      {countryCode.selected.flag} {countryCode.selected.code}
-                    </span>
-                    <Icon type="arrow_drop_down" className="size-4" />
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="start">
-                  {countryCode.options.map((country) => (
-                    <DropdownMenuItem
-                      key={country.code}
-                      onClick={() => countryCode.onSelect(country)}
-                    >
-                      <span className="flex items-center gap-2">
-                        <span>{country.flag}</span>
-                        <span>{country.label}</span>
-                        <span className="text-neutral-gray">
-                          {country.code}
-                        </span>
-                      </span>
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )}
-
             {icon?.left && (
-              <Icon
-                className="text-neutral-gray group-focus-within/input:text-neutral-dark-gray shrink-0"
-                type={icon.left}
-              />
+              <div className="text-gray-100 group-focus-within/input:text-gray-100 shrink-0 flex items-center justify-center">
+                {typeof icon.left === "string" ? (
+                  <Icon type={icon.left as any} size="sm" />
+                ) : (
+                  icon.left
+                )}
+              </div>
             )}
 
             <input
-              className={cn(
-                "border-none px-0.5 flex-1 w-full placeholder-neutral-gray focus:outline-none focus:placeholder-neutral-dark-gray text-sm leading-none",
-                options &&
-                  "[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-              )}
+              className={`border-none px-0.5 flex-1 w-full placeholder-gray-300 focus:outline-none focus:placeholder-gray-200 text-sm leading-none ${options ? "[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" : ""
+                }`}
               id={id}
               name={id}
               ref={ref}
@@ -212,27 +162,35 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="text-neutral-gray hover:text-neutral-dark-gray transition-colors shrink-0 focus:outline-none"
+                className="text-gray-100 hover:text-gray-300 transition-colors shrink-0 focus:outline-none"
                 tabIndex={-1}
               >
-                <Icon type={showPassword ? "visibility_off" : "visibility"} />
+                {showPassword ? (
+                  <Icon type="visibility_off" className="text-[20px]" />
+                ) : (
+                  <Icon type="visibility" className="text-[20px]" />
+                )}
               </button>
             )}
             {icon?.right && !isPasswordField && (
-              <Icon
-                className="text-neutral-gray group-focus-within/input:text-neutral-dark-gray shrink-0"
-                type={icon.right}
-              />
+              <div className="text-gray-100 group-focus-within/input:text-gray-100 shrink-0 flex items-center justify-center">
+                {typeof icon.right === "string" ? (
+                  <Icon type={icon.right as any} size="sm" />
+                ) : (
+                  icon.right
+                )}
+              </div>
             )}
             {inputButton && (
               <Button
                 type="button"
                 variant="primary"
-                size="sm"
                 disabled={inputButton.disabled}
                 onClick={inputButton.onClick}
-                label={inputButton.label}
-              />
+                className="!py-1 !px-4 !text-xs"
+              >
+                {inputButton.label}
+              </Button>
             )}
 
             {options && (
@@ -242,17 +200,17 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
                     type="button"
                     onClick={() => handleSelectorChange("up")}
                     tabIndex={-1}
-                    className="text-neutral-gray hover:text-neutral-dark-gray active:text-brand-green transition-colors flex items-center justify-center h-3"
+                    className="text-gray-400 hover:text-gray-100 active:text-green-100 transition-colors flex items-center justify-center h-3"
                   >
-                    <Icon type="keyboard_arrow_up" className="size-4" />
+                    <Icon type="keyboard_arrow_up" className="text-[16px]" />
                   </button>
                   <button
                     type="button"
                     onClick={() => handleSelectorChange("down")}
                     tabIndex={-1}
-                    className="text-neutral-gray hover:text-neutral-dark-gray active:text-brand-green transition-colors flex items-center justify-center h-3"
+                    className="text-gray-300 hover:text-gray-100 active:text-green-100 transition-colors flex items-center justify-center h-3"
                   >
-                    <Icon type="keyboard_arrow_down" className="size-4" />
+                    <Icon type="keyboard_arrow_down" className="text-[16px]" />
                   </button>
                 </div>
                 {selectedOption && (
@@ -268,10 +226,10 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
                 <DropdownMenuTrigger asChild>
                   <button
                     type="button"
-                    className="text-neutral-gray text-sm font-medium shrink-0 flex items-center gap-1 hover:text-neutral-dark-gray transition-colors focus:outline-none"
+                    className="text-gray-100 text-sm font-medium shrink-0 flex items-center gap-1 hover:text-gray-200 transition-colors focus:outline-none"
                   >
                     {dropdown.right.value}
-                    <Icon type="arrow_drop_down" className="size-4" />
+                    <Icon type="arrow_drop_down" className="text-[16px]" />
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
@@ -291,17 +249,18 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           {(hint || error) && (
             <div className="flex flex-col gap-1 pt-0.5">
               {hint && (
-                <span className="text-neutral-gray font-normal text-xs">
+                <span className="font-normal text-xs">
                   {hint}
                 </span>
               )}
-              {error && <span className="text-red-400 text-xs">{error}</span>}
+              {error && <span className="text-red-200 text-xs">{error}</span>}
             </div>
           )}
         </label>
-      </Layout>
+      </div>
     );
   }
 );
 
 export { Input };
+

@@ -1,24 +1,16 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/router";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
-  faEye,
-  faFileLines,
-  faClipboardList,
-  faSitemap,
-  faUsers,
-  faXmark,
-  faTrash,
-  faCalendar,
-  faInfoCircle,
-  faBriefcase,
-  faLocationDot,
-  faFolderOpen,
-} from "@fortawesome/free-solid-svg-icons";
-import { Button } from "@guwahati-jobs/ui";
-import { Input, TextArea } from "@guwahati-jobs/ui";
-import Dropdown from "@/components/ui/Dropdown";
+  Button,
+  Input,
+  TextArea,
+  Icon,
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from "@guwahati-jobs/ui";
 import Autocomplete from "@/components/ui/Autocomplete";
 import { indianCities } from "@/constants/cities";
 
@@ -30,16 +22,16 @@ const CreateJobPage = () => {
   const [tasks, setTasks] = useState("");
   const [requirements, setRequirements] = useState("");
   const [benefits, setBenefits] = useState("");
-  const [closing, setClosing] = useState("");
-  const [office, setOffice] = useState("");
-  const [language, setLanguage] = useState("English");
   const [category, setCategory] = useState("");
-  const [subCategory, setSubCategory] = useState("");
+  const [office, setOffice] = useState("");
   const [employmentType, setEmploymentType] = useState("Employee");
-  const [seniority, setSeniority] = useState("");
-  const [minSalary, setMinSalary] = useState("");
-  const [maxSalary, setMaxSalary] = useState("");
-  const [salaryPeriod, setSalaryPeriod] = useState("Per year");
+  const [weeklyHours, setWeeklyHours] = useState("Full-time");
+  const [workplace, setWorkplace] = useState("Onsite");
+  const [contractType, setContractType] = useState("Permanent");
+  const [language, setLanguage] = useState("English");
+  const [salaryMin, setSalaryMin] = useState("");
+  const [salaryMax, setSalaryMax] = useState("");
+  const [salaryPeriod, setSalaryPeriod] = useState("Year");
   const [skillInput, setSkillInput] = useState("");
   const [skills, setSkills] = useState<string[]>([]);
   
@@ -69,10 +61,10 @@ const CreateJobPage = () => {
     employmentType !== "";
 
   const sidebarItems = [
-    { id: "details", label: "Job Ad Details", icon: faFileLines },
-    { id: "form", label: "Application Form", icon: faClipboardList },
-    { id: "workflow", label: "Workflow", icon: faSitemap },
-    { id: "team", label: "Hiring Team", icon: faUsers },
+    { id: "details", label: "Job Ad Details", icon: "description" as const },
+    { id: "form", label: "Application Form", icon: "assignment" as const },
+    { id: "workflow", label: "Workflow", icon: "account_tree" as const },
+    { id: "team", label: "Hiring Team", icon: "group" as const },
   ];
 
   return (
@@ -94,7 +86,7 @@ const CreateJobPage = () => {
         <div className="flex items-center space-x-4">
           <div className="relative flex items-center group">
             <button className="text-gray-400 hover:text-gray-600 p-2">
-              <FontAwesomeIcon icon={faEye} className="w-5 h-5" />
+              <Icon type="visibility" size="md" />
             </button>
             {!isFormValid && (
               <div className="absolute top-full mt-2 left-1/2 -translate-x-1/2 w-48 bg-gray-900 text-white text-[10px] py-2 px-3 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-[60] text-center shadow-xl">
@@ -134,9 +126,10 @@ const CreateJobPage = () => {
                       : (item.id === "details" || isFormValid ? "text-gray-600 hover:bg-gray-400" : "text-gray-300 cursor-not-allowed")
                   }`}
                 >
-                  <FontAwesomeIcon
-                    icon={item.icon}
-                    className={`w-4 h-4 ${
+                  <Icon
+                    type={item.icon}
+                    size="sm"
+                    className={`${
                       activeTab === item.id ? "text-blue-600" : (item.id === "details" || isFormValid ? "text-gray-200" : "text-gray-100")
                     }`}
                   />
@@ -146,216 +139,296 @@ const CreateJobPage = () => {
             </nav>
           </aside>
 
-          {/* Form Content */}
-          <main className="flex-1 rounded-2xl p-8 max-w-4xl">
+          {/* Main Content Area */}
+          <main className="flex-1">
             {activeTab === "details" ? (
-              <div className="space-y-8">
+              <div className="space-y-10">
                 <div className="text-center mb-12">
-                  <h1 className="text-2xl font-bold text-gray-900">Create your job ad</h1>
+                  <h1 className="text-2xl font-bold">Write a compelling job ad</h1>
                 </div>
-                <Input
-                  label="Job Title"
-                  id="jobTitle"
-                  required
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Enter job title"
-                />
 
-                <TextArea
-                  id="intro"
-                  label="Intro"
-                  value={intro}
-                  onChange={(e) => setIntro(e.target.value)}
-                  placeholder="Include a brief introduction about your company and the role."
-                />
+                <div className="space-y-8">
+                  {/* Basic Information */}
+                  <div className="space-y-6">
+                    <h2 className="text-xl font-bold text-gray-900 border-b border-gray-100 pb-3">Basic Information</h2>
+                    
+                    <Input
+                      id="title"
+                      label="Job title"
+                      required
+                      placeholder="e.g. Senior Frontend Engineer"
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
+                    />
 
-                <TextArea
-                  id="tasks"
-                  label="Tasks"
-                  required
-                  value={tasks}
-                  onChange={(e) => setTasks(e.target.value)}
-                  placeholder="Enter the job description, including main responsibilities and typical tasks."
-                />
+                    <div className="grid grid-cols-2 gap-6">
+                      <div className="flex flex-col gap-1.5 w-full">
+                        <label className="text-sm font-medium text-gray-700">Category</label>
+                        <DropdownMenu className="w-full">
+                          <DropdownMenuTrigger className="w-full border border-gray-400 text-gray-900 text-sm px-3 py-2 rounded-xl flex justify-between items-center bg-white outline-none focus:ring-2 focus:ring-blue-500">
+                            <span>{category || "Select category"}</span>
+                            <Icon type="keyboard_arrow_down" size="xs" className="text-gray-400" />
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent className="w-full min-w-[200px]">
+                            {["Software Engineering", "Product", "Design", "Marketing", "Sales", "HR", "Finance"].map((item) => (
+                              <DropdownMenuItem
+                                key={item}
+                                onClick={() => setCategory(item)}
+                                className={category === item ? "bg-blue-50 font-medium text-blue-600" : ""}
+                              >
+                                {item}
+                              </DropdownMenuItem>
+                            ))}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
 
-                <TextArea
-                  id="requirements"
-                  label="Requirements"
-                  required
-                  value={requirements}
-                  onChange={(e) => setRequirements(e.target.value)}
-                  placeholder="Define the job requirements, including experience, qualifications, and skills necessary to fulfill the role."
-                />
+                      <Autocomplete
+                        label="Office / Location"
+                        isRequired
+                        placeholder="e.g. Guwahati, India"
+                        value={office}
+                        onChange={setOffice}
+                        suggestions={indianCities}
+                      />
+                    </div>
 
-                <TextArea
-                  id="benefits"
-                  label="Benefits"
-                  value={benefits}
-                  onChange={(e) => setBenefits(e.target.value)}
-                  placeholder="List any other perks and benefits that make your company a unique and attractive place to work."
-                />
+                    <div className="grid grid-cols-3 gap-6">
+                      <div className="flex flex-col gap-1.5 w-full">
+                        <label className="text-sm font-medium text-gray-700">Employment type</label>
+                        <DropdownMenu className="w-full">
+                          <DropdownMenuTrigger className="w-full border border-gray-400 text-gray-900 text-sm px-3 py-2 rounded-xl flex justify-between items-center bg-white outline-none focus:ring-2 focus:ring-blue-500">
+                            <span>{employmentType || "Select type"}</span>
+                            <Icon type="keyboard_arrow_down" size="xs" className="text-gray-400" />
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent className="w-full min-w-[200px]">
+                            {["Employee", "Freelancer / Contractor", "Intern", "Working Student"].map((item) => (
+                              <DropdownMenuItem
+                                key={item}
+                                onClick={() => setEmploymentType(item)}
+                                className={employmentType === item ? "bg-blue-50 font-medium text-blue-600" : ""}
+                              >
+                                {item}
+                              </DropdownMenuItem>
+                            ))}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
 
-                <TextArea
-                  id="closing"
-                  label="Closing"
-                  value={closing}
-                  onChange={(e) => setClosing(e.target.value)}
-                  placeholder="Engage candidates with an invitation to apply and a brief description of what to expect regarding the hiring process."
-                />
+                      <div className="flex flex-col gap-1.5 w-full">
+                        <label className="text-sm font-medium text-gray-700">Weekly hours</label>
+                        <DropdownMenu className="w-full">
+                          <DropdownMenuTrigger className="w-full border border-gray-400 text-gray-900 text-sm px-3 py-2 rounded-xl flex justify-between items-center bg-white outline-none focus:ring-2 focus:ring-blue-500">
+                            <span>{weeklyHours || "Select hours"}</span>
+                            <Icon type="keyboard_arrow_down" size="xs" className="text-gray-400" />
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent className="w-full min-w-[200px]">
+                            {["Full-time", "Part-time"].map((item) => (
+                              <DropdownMenuItem
+                                key={item}
+                                onClick={() => setWeeklyHours(item)}
+                                className={weeklyHours === item ? "bg-blue-50 font-medium text-blue-600" : ""}
+                              >
+                                {item}
+                              </DropdownMenuItem>
+                            ))}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
 
-                <hr className="border-gray-400" />
+                      <div className="flex flex-col gap-1.5 w-full">
+                        <label className="text-sm font-medium text-gray-700">Workplace</label>
+                        <DropdownMenu className="w-full">
+                          <DropdownMenuTrigger className="w-full border border-gray-400 text-gray-900 text-sm px-3 py-2 rounded-xl flex justify-between items-center bg-white outline-none focus:ring-2 focus:ring-blue-500">
+                            <span>{workplace || "Select workplace"}</span>
+                            <Icon type="keyboard_arrow_down" size="xs" className="text-gray-400" />
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent className="w-full min-w-[200px]">
+                            {["Onsite", "Remote", "Hybrid"].map((item) => (
+                              <DropdownMenuItem
+                                key={item}
+                                onClick={() => setWorkplace(item)}
+                                className={workplace === item ? "bg-blue-50 font-medium text-blue-600" : ""}
+                              >
+                                {item}
+                              </DropdownMenuItem>
+                            ))}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
+                    </div>
 
-                <div className="space-y-6">
-                  <h3 className="text-2xl font-bold text-gray-900">Additional Information</h3>
-                  
-                    <div className="space-y-4">
-                      <div className="space-y-2">
-                        <div className="flex justify-between items-center">
-                          <label className="block text-sm font-bold text-gray-700">
-                            Office <span className="text-red-500">*</span>
-                          </label>
-                          <button className="text-blue-600 text-sm font-semibold hover:underline">Add office</button>
-                        </div>
-                        <Autocomplete
-                          id="job-office"
-                          value={office}
-                          onChange={setOffice}
-                          suggestions={indianCities}
-                          placeholder="Search the city"
-                          isRequired
-                          name="job-office"
-                        />
+                    <div className="grid grid-cols-2 gap-6">
+                      <div className="flex flex-col gap-1.5 w-full">
+                        <label className="text-sm font-medium text-gray-700">Contract type</label>
+                        <DropdownMenu className="w-full">
+                          <DropdownMenuTrigger className="w-full border border-gray-400 text-gray-900 text-sm px-3 py-2 rounded-xl flex justify-between items-center bg-white outline-none focus:ring-2 focus:ring-blue-500">
+                            <span>{contractType || "Select contract"}</span>
+                            <Icon type="keyboard_arrow_down" size="xs" className="text-gray-400" />
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent className="w-full min-w-[200px]">
+                            {["Permanent", "Fixed-term"].map((item) => (
+                              <DropdownMenuItem
+                                key={item}
+                                onClick={() => setContractType(item)}
+                                className={contractType === item ? "bg-blue-50 font-medium text-blue-600" : ""}
+                              >
+                                {item}
+                              </DropdownMenuItem>
+                            ))}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
+
+                      <div className="flex flex-col gap-1.5 w-full">
+                        <label className="text-sm font-medium text-gray-700">Language of the job ad</label>
+                        <DropdownMenu className="w-full">
+                          <DropdownMenuTrigger className="w-full border border-gray-400 text-gray-900 text-sm px-3 py-2 rounded-xl flex justify-between items-center bg-white outline-none focus:ring-2 focus:ring-blue-500">
+                            <span>{language || "Select language"}</span>
+                            <Icon type="keyboard_arrow_down" size="xs" className="text-gray-400" />
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent className="w-full min-w-[200px]">
+                            {["English", "Assamese", "Hindi", "Bengali"].map((item) => (
+                              <DropdownMenuItem
+                                key={item}
+                                onClick={() => setLanguage(item)}
+                                className={language === item ? "bg-blue-50 font-medium text-blue-600" : ""}
+                              >
+                                {item}
+                              </DropdownMenuItem>
+                            ))}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
                       </div>
                     </div>
                   </div>
 
-                  <hr className="border-gray-400" />
+                  {/* Job Description */}
+                  <div className="space-y-6 pt-4">
+                    <h2 className="text-xl font-bold text-gray-900 border-b border-gray-100 pb-3">Job Description</h2>
 
-                  <Dropdown
-                    label="Application form language *"
-                    items={["English", "Hindi", "Assamese"]}
-                    selected={language}
-                    onSelect={setLanguage}
-                  />
+                    <TextArea
+                      id="intro"
+                      label="Introduction"
+                      placeholder="Briefly introduce your company and team..."
+                      value={intro}
+                      onChange={(e) => setIntro(e.target.value)}
+                    />
 
-                  <hr className="border-gray-400" />
+                    <TextArea
+                      id="tasks"
+                      label="Tasks & Responsibilities"
+                      required
+                      placeholder="List the key responsibilities for this position..."
+                      value={tasks}
+                      onChange={(e) => setTasks(e.target.value)}
+                    />
 
-                  <div className="space-y-8">
-                    <div className="flex gap-6">
+                    <TextArea
+                      id="requirements"
+                      label="Requirements & Qualifications"
+                      required
+                      placeholder="List the required skills, experience, and qualifications..."
+                      value={requirements}
+                      onChange={(e) => setRequirements(e.target.value)}
+                    />
+
+                    <TextArea
+                      id="benefits"
+                      label="Benefits & Perks"
+                      placeholder="List what you offer (e.g. health insurance, flexible hours)..."
+                      value={benefits}
+                      onChange={(e) => setBenefits(e.target.value)}
+                    />
+                  </div>
+
+                  {/* Salary & Skills */}
+                  <div className="space-y-6 pt-4">
+                    <h2 className="text-xl font-bold text-gray-900 border-b border-gray-100 pb-3">Salary & Skills</h2>
+
+                    <div className="flex gap-6 items-start">
                       <div className="flex-1 space-y-6">
-                        <div className="grid grid-cols-2 gap-4">
-                          <Dropdown
-                            label="Category *"
-                            placeholder="Select category"
-                            items={["Engineering", "Marketing", "Sales", "HR", "Design", "Customer Support", "Operations"]}
-                            selected={category}
-                            onSelect={setCategory}
+                        <div className="grid grid-cols-3 gap-4">
+                          <Input
+                            id="salaryMin"
+                            label="Min Salary (₹)"
+                            placeholder="e.g. 500000"
+                            value={salaryMin}
+                            onChange={(e) => setSalaryMin(e.target.value)}
                           />
-                          <Dropdown
-                            label="Sub-category"
-                            placeholder="Select Sub-category"
-                            items={["Frontend", "Backend", "Fullstack", "DevOps", "Mobile", "QA"]}
-                            selected={subCategory}
-                            onSelect={setSubCategory}
-                            isDisabled={!category}
-                          />
-                        </div>
-                        <div className="grid grid-cols-2 gap-4">
-                          <Dropdown
-                            label="Employment Type *"
-                            items={["Employee", "Freelance", "Internship", "Trainee", "Working Student"]}
-                            selected={employmentType}
-                            onSelect={setEmploymentType}
-                          />
-                          <Dropdown
-                            label="Seniority"
-                            placeholder="Select seniority level"
-                            items={["Junior", "Mid", "Senior", "Lead", "Director", "Executive"]}
-                            selected={seniority}
-                            onSelect={setSeniority}
-                          />
-                        </div>
-                      </div>
-                      <div className="w-64 bg-gray-400 p-4 rounded-xl flex-shrink-0">
-                        <p className="text-sm font-bold text-gray-900 mb-2">
-                          The more specific the job category, the better the job ad can perform
-                        </p>
-                        <p className="text-xs text-gray-700">
-                          If you cannot find a job category, please reach out to us.
-                        </p>
-                      </div>
-                    </div>
 
-                    <hr className="border-gray-400" />
+                          <Input
+                            id="salaryMax"
+                            label="Max Salary (₹)"
+                            placeholder="e.g. 1000000"
+                            value={salaryMax}
+                            onChange={(e) => setSalaryMax(e.target.value)}
+                          />
 
-                    <div className="flex gap-6">
-                      <div className="flex-1 space-y-8">
-                        <div className="space-y-2">
-                          <label className="block text-sm font-bold text-gray-700">Salary</label>
-                          <div className="flex items-center gap-3">
-                            <Input
-                              id="minSalary"
-                              label="Min salary"
-                              hideLabel
-                              value={minSalary}
-                              onChange={(e) => setMinSalary(e.target.value)}
-                              placeholder="Min"
-                              className="flex-1"
-                            />
-                            <Input
-                              id="maxSalary"
-                              label="Max salary"
-                              hideLabel
-                              value={maxSalary}
-                              onChange={(e) => setMaxSalary(e.target.value)}
-                              placeholder="Max"
-                              className="flex-1"
-                            />
-                            <Dropdown
-                              items={["Per year", "Per month", "Per week", "Per hour"]}
-                              selected={salaryPeriod}
-                              onSelect={setSalaryPeriod}
-                              width="140px"
-                            />
+                          <div className="flex flex-col gap-1.5 w-full">
+                            <label className="text-sm font-medium text-gray-700">Period</label>
+                            <DropdownMenu className="w-full">
+                              <DropdownMenuTrigger className="w-full border border-gray-400 text-gray-900 text-sm px-3 py-2 rounded-xl flex justify-between items-center bg-white outline-none focus:ring-2 focus:ring-blue-500">
+                                <span>{salaryPeriod || "Period"}</span>
+                                <Icon type="keyboard_arrow_down" size="xs" className="text-gray-400" />
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent className="w-full min-w-[120px]">
+                                {["Year", "Month", "Hour"].map((item) => (
+                                  <DropdownMenuItem
+                                    key={item}
+                                    onClick={() => setSalaryPeriod(item)}
+                                    className={salaryPeriod === item ? "bg-blue-50 font-medium text-blue-600" : ""}
+                                  >
+                                    {item}
+                                  </DropdownMenuItem>
+                                ))}
+                              </DropdownMenuContent>
+                            </DropdownMenu>
                           </div>
                         </div>
 
-                        <div className="space-y-2">
-                          <label className="block text-sm font-bold text-gray-700">Skills</label>
-                          <div className="flex gap-2">
-                            <Input
-                              id="skillInput"
-                              label="Skills"
-                              hideLabel
+                        <div>
+                          <label className="block text-sm font-medium mb-1.5">Required Skills</label>
+                          <div className="flex gap-2 mb-3">
+                            <input
+                              type="text"
+                              placeholder="Add a skill and press Enter..."
                               value={skillInput}
                               onChange={(e) => setSkillInput(e.target.value)}
-                              placeholder="Add skills needed for this job (e.g. project management, python, etc.)"
-                              className="flex-1"
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter" && skillInput.trim()) {
+                                  e.preventDefault();
+                                  if (!skills.includes(skillInput.trim())) {
+                                    setSkills([...skills, skillInput.trim()]);
+                                  }
+                                  setSkillInput("");
+                                }
+                              }}
+                              className="flex-1 border border-gray-400 rounded-lg px-3 py-2 text-sm outline-none focus:border-blue-500"
                             />
                             <Button
                               label="Add"
-                              variant="ghost"
-                              icon={{ left: "add" }}
+                              variant="secondary"
                               onClick={() => {
-                                if (skillInput.trim()) {
+                                if (skillInput.trim() && !skills.includes(skillInput.trim())) {
                                   setSkills([...skills, skillInput.trim()]);
                                   setSkillInput("");
                                 }
                               }}
                             />
                           </div>
+
                           {skills.length > 0 && (
-                            <div className="flex flex-wrap gap-2 mt-4">
+                            <div className="flex flex-wrap gap-2">
                               {skills.map((skill, index) => (
                                 <span key={index} className="flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium border border-gray-300">
                                   {skill}
                                   <button
                                     type="button"
                                     onClick={() => setSkills(skills.filter((_, i) => i !== index))}
-                                    className="hover:text-blue-800 transition-colors"
+                                    className="hover:text-blue-800 transition-colors flex items-center"
                                   >
-                                    <FontAwesomeIcon icon={faXmark} className="w-3 h-3" />
+                                    <Icon type="close" size="xs" />
                                   </button>
                                 </span>
                               ))}
@@ -368,7 +441,7 @@ const CreateJobPage = () => {
                           Some job boards allow candidates to filter by salary
                         </p>
                         <p className="text-xs text-gray-700">
-                          As a result, adding a salary range can increase your job's ranking and number of candidates.
+                          As a result, adding a salary range can increase your job&apos;s ranking and number of candidates.
                         </p>
                       </div>
                     </div>
@@ -383,6 +456,7 @@ const CreateJobPage = () => {
                       />
                     </div>
                   </div>
+                </div>
               </div>
             ) : activeTab === "form" ? (
               <div className="space-y-10">
@@ -393,21 +467,21 @@ const CreateJobPage = () => {
                 {/* Job Summary Card */}
                 <div className="bg-white border border-gray-400 rounded-xl p-4 flex items-center gap-4 max-w-2xl mx-auto">
                   <div className="w-12 h-12 bg-gray-50 rounded-lg flex items-center justify-center">
-                    <FontAwesomeIcon icon={faFolderOpen} className="w-6 h-6" />
+                    <Icon type="folder_open" size="md" />
                   </div>
                   <div className="flex-1">
                     <h3 className="font-bold text-gray-900">{title || "Job Title"}</h3>
                     <div className="flex items-center gap-4 mt-1 text-sm">
                       <span className="flex items-center gap-1.5">
-                        <FontAwesomeIcon icon={faLocationDot} className="w-3.5 h-3.5" />
+                        <Icon type="location_on" size="xs" />
                         {`${office}`}
                       </span>
                       <span className="flex items-center gap-1.5">
-                        <FontAwesomeIcon icon={faBriefcase} className="w-3.5 h-3.5" />
+                        <Icon type="work" size="xs" />
                         {employmentType || "Employment Type"}
                       </span>
                       <span className="flex items-center gap-1.5">
-                         <FontAwesomeIcon icon={faFolderOpen} className="w-3.5 h-3.5" />
+                         <Icon type="folder_open" size="xs" />
                          {category || "Category"}
                       </span>
                     </div>
@@ -422,18 +496,47 @@ const CreateJobPage = () => {
                   </div>
                   
                   <div className="grid grid-cols-2 gap-6 pb-8 border-b border-gray-100">
-                    <Dropdown
-                      label="CV"
-                      items={["Required", "Optional", "Off"]}
-                      selected={cvRequirement}
-                      onSelect={setCvRequirement}
-                    />
-                    <Dropdown
-                      label="Cover letter"
-                      items={["Required", "Optional", "Off"]}
-                      selected={coverLetterRequirement}
-                      onSelect={setCoverLetterRequirement}
-                    />
+                    <div className="flex flex-col gap-1.5 w-full">
+                      <label className="text-sm font-medium text-gray-700">CV</label>
+                      <DropdownMenu className="w-full">
+                        <DropdownMenuTrigger className="w-full border border-gray-400 text-gray-900 text-sm px-3 py-2 rounded-xl flex justify-between items-center bg-white outline-none focus:ring-2 focus:ring-blue-500">
+                          <span>{cvRequirement}</span>
+                          <Icon type="keyboard_arrow_down" size="xs" className="text-gray-400" />
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent className="w-full min-w-[200px]">
+                          {["Required", "Optional", "Off"].map((item) => (
+                            <DropdownMenuItem
+                              key={item}
+                              onClick={() => setCvRequirement(item)}
+                              className={cvRequirement === item ? "bg-blue-50 font-medium text-blue-600" : ""}
+                            >
+                              {item}
+                            </DropdownMenuItem>
+                          ))}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
+
+                    <div className="flex flex-col gap-1.5 w-full">
+                      <label className="text-sm font-medium text-gray-700">Cover letter</label>
+                      <DropdownMenu className="w-full">
+                        <DropdownMenuTrigger className="w-full border border-gray-400 text-gray-900 text-sm px-3 py-2 rounded-xl flex justify-between items-center bg-white outline-none focus:ring-2 focus:ring-blue-500">
+                          <span>{coverLetterRequirement}</span>
+                          <Icon type="keyboard_arrow_down" size="xs" className="text-gray-400" />
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent className="w-full min-w-[200px]">
+                          {["Required", "Optional", "Off"].map((item) => (
+                            <DropdownMenuItem
+                              key={item}
+                              onClick={() => setCoverLetterRequirement(item)}
+                              className={coverLetterRequirement === item ? "bg-blue-50 font-medium text-blue-600" : ""}
+                            >
+                              {item}
+                            </DropdownMenuItem>
+                          ))}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
                   </div>
                 </div>
 
@@ -454,24 +557,38 @@ const CreateJobPage = () => {
                           <div className="flex justify-between items-center">
                             <h4 className="font-bold">Start date</h4>
                             <div className="flex items-center gap-3">
-                              <Dropdown
-                                items={["Optional", "Required", "Knockout"]}
-                                selected={q.status}
-                                onSelect={(val) => {
-                                  const newQuestions = [...questions];
-                                  newQuestions[idx].status = val;
-                                  newQuestions[idx].isOptional = val === "Optional";
-                                  setQuestions(newQuestions);
-                                }}
-                                width="180px"
-                                itemDescriptions={{
-                                  "Optional": "Candidate is allowed to skip it",
-                                  "Required": "Candidate will have to answer it",
-                                  "Knockout": "Rejection email will be sent next day to the candidates who don't meet your requirements"
-                                }}
-                              />
-                              <button className="text-red-200 hover:bg-gray-50 px-2.5 py-1.5 border border-gray-400 rounded-lg">
-                                <FontAwesomeIcon icon={faTrash} className="w-3 h-3" />
+                              <DropdownMenu className="w-44">
+                                <DropdownMenuTrigger className="w-full border border-gray-400 text-gray-900 text-sm px-3 py-2 rounded-xl flex justify-between items-center bg-white outline-none focus:ring-2 focus:ring-blue-500">
+                                  <span>{q.status}</span>
+                                  <Icon type="keyboard_arrow_down" size="xs" className="text-gray-400" />
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent className="w-56">
+                                  {[
+                                    { label: "Optional", desc: "Candidate is allowed to skip it" },
+                                    { label: "Required", desc: "Candidate will have to answer it" },
+                                    { label: "Knockout", desc: "Rejection email will be sent next day to candidates" },
+                                  ].map((opt) => (
+                                    <DropdownMenuItem
+                                      key={opt.label}
+                                      onClick={() => {
+                                        const newQuestions = [...questions];
+                                        newQuestions[idx].status = opt.label;
+                                        newQuestions[idx].isOptional = opt.label === "Optional";
+                                        setQuestions(newQuestions);
+                                      }}
+                                      className={q.status === opt.label ? "bg-blue-50 text-blue-600 font-medium" : ""}
+                                    >
+                                      <div className="flex flex-col">
+                                        <span>{opt.label}</span>
+                                        <span className="text-[11px] text-gray-500 leading-tight">{opt.desc}</span>
+                                      </div>
+                                    </DropdownMenuItem>
+                                  ))}
+                                </DropdownMenuContent>
+                              </DropdownMenu>
+
+                              <button className="text-red-200 hover:bg-gray-50 px-2.5 py-1.5 border border-gray-400 rounded-lg flex items-center justify-center">
+                                <Icon type="delete" size="xs" />
                               </button>
                             </div>
                           </div>
@@ -494,18 +611,30 @@ const CreateJobPage = () => {
                              </div>
                              <div className="flex-1">
                                <label className="block text-sm mb-1.5">Answer type</label>
-                               <Dropdown
-                                 items={["Date", "Short text", "Long text", "Multiple choice"]}
-                                 selected={q.answerType}
-                                 onSelect={(val) => {
-                                   const newQuestions = [...questions];
-                                   newQuestions[idx].answerType = val;
-                                   setQuestions(newQuestions);
-                                 }}
-                                 icon={<FontAwesomeIcon icon={faCalendar} className="w-3.5 h-3.5" />}
-                                 width="100%"
-                                 className="!w-full"
-                               />
+                               <DropdownMenu className="w-full">
+                                 <DropdownMenuTrigger className="w-full border border-gray-400 text-gray-900 text-sm px-3 py-2 rounded-xl flex justify-between items-center bg-white outline-none focus:ring-2 focus:ring-blue-500">
+                                   <span className="flex items-center gap-2">
+                                     <Icon type="calendar_today" size="xs" />
+                                     <span>{q.answerType}</span>
+                                   </span>
+                                   <Icon type="keyboard_arrow_down" size="xs" className="text-gray-400" />
+                                 </DropdownMenuTrigger>
+                                 <DropdownMenuContent className="w-full min-w-[180px]">
+                                   {["Date", "Short text", "Long text", "Multiple choice"].map((item) => (
+                                     <DropdownMenuItem
+                                       key={item}
+                                       onClick={() => {
+                                         const newQuestions = [...questions];
+                                         newQuestions[idx].answerType = item;
+                                         setQuestions(newQuestions);
+                                       }}
+                                       className={q.answerType === item ? "bg-blue-50 font-medium text-blue-600" : ""}
+                                     >
+                                       {item}
+                                     </DropdownMenuItem>
+                                   ))}
+                                 </DropdownMenuContent>
+                               </DropdownMenu>
                              </div>
                           </div>
                         </div>
@@ -524,13 +653,15 @@ const CreateJobPage = () => {
                               {chip}
                             </button>
                           ))}
-                          <Dropdown
-                            items={["Custom Question"]}
-                            selected="+ Custom"
-                            onSelect={() => {}}
-                            width="140px"
-                            className="!w-auto"
-                          />
+                          <DropdownMenu className="w-auto">
+                            <DropdownMenuTrigger className="px-4 py-2 border border-gray-400 text-gray-900 text-sm rounded-full flex items-center gap-1 bg-white hover:bg-gray-50">
+                              <span>+ Custom</span>
+                              <Icon type="keyboard_arrow_down" size="xs" className="text-gray-400" />
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent className="w-48">
+                              <DropdownMenuItem onClick={() => {}}>Custom Question</DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
                         </div>
                       </div>
                     </div>
@@ -538,7 +669,7 @@ const CreateJobPage = () => {
                     {/* Info Card */}
                     <div className="w-72 bg-blue-50 p-6 rounded-2xl h-fit space-y-4">
                       <div className="flex items-start gap-3">
-                         <FontAwesomeIcon icon={faInfoCircle} className="w-4 h-4 text-blue-600 mt-1" />
+                         <Icon type="info" size="xs" className="text-blue-600 mt-1" />
                          <div>
                            <h4 className="font-bold text-gray-900 text-sm">New: Knockout questions</h4>
                            <p className="text-xs text-gray-600 mt-2 leading-relaxed">

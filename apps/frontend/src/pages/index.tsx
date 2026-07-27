@@ -166,7 +166,7 @@ export default function Home() {
                 Start hiring
                 <span className="inline-flex items-center align-middle mx-2">
                   <span className="inline-block h-8 w-8 sm:h-10 sm:w-10 md:h-12 md:w-12 rounded-full ring-2 ring-white bg-pink-200 -ml-1"></span>
-                  <span className="inline-block h-8 w-8 sm:h-10 sm:w-10 md:h-12 md:w-12 rounded-full ring-2 ring-white bg-orange-200 -ml-2 md:-ml-3"></span>
+                  <span className="inline-block h-8 w-8 sm:h-10 sm:w-10 md:h-12 md:w-12 rounded-full ring-2 ring-white bg-blue-200 -ml-2 md:-ml-3"></span>
                   <span className="inline-block h-8 w-8 sm:h-10 sm:w-10 md:h-12 md:w-12 rounded-full ring-2 ring-white bg-purple-200 -ml-2 md:-ml-3"></span>
                 </span>
                 faster.

@@ -1,4 +1,3 @@
-import { cn } from "../utils.ts";
 import React, { forwardRef } from "react";
 
 type LayoutVariant = "vertical" | "horizontal";
@@ -7,20 +6,20 @@ type LayoutSize = "lg" | "md";
 function layoutVariants({
   variant = "vertical",
   size = "md",
-  className,
+  className = "",
 }: {
   variant?: LayoutVariant;
   size?: LayoutSize;
   className?: string;
 } = {}) {
-  return cn(
-    "flex self-stretch",
-    variant === "vertical" && "flex-col",
-    variant === "horizontal" && "flex-row",
-    size === "lg" && "gap-5",
-    size === "md" && "gap-3",
-    className
-  );
+  return `
+    flex self-stretch
+    ${variant === "vertical" ? "flex-col" : ""}
+    ${variant === "horizontal" ? "flex-row" : ""}
+    ${size === "lg" ? "gap-5" : ""}
+    ${size === "md" ? "gap-3" : ""}
+    ${className}
+  `.trim().replace(/\s+/g, ' ');
 }
 
 type LayoutProps = React.ComponentPropsWithoutRef<"div"> & {
@@ -32,7 +31,7 @@ const Layout = forwardRef<HTMLDivElement, LayoutProps>(
   ({ className, variant, size, ...props }, ref) => (
     <div
       ref={ref}
-      className={cn(layoutVariants({ variant, size, className }))}
+      className={layoutVariants({ variant, size, className })}
       {...props}
     />
   )

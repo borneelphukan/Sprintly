@@ -7,7 +7,6 @@ import React, {
   useState,
   type ReactNode,
 } from "react";
-import { cn } from "../utils.ts";
 import { Icon, type IconType } from "./icon.tsx";
 import { Layout } from "./layout.tsx";
 
@@ -148,12 +147,11 @@ const Select = forwardRef<HTMLButtonElement, SelectProps>((props, ref) => {
       <div className="flex flex-col gap-1.5 group/select disabled:pointer-events-none">
         <label
           htmlFor={id}
-          className={cn(
+          className={
             hideLabel
               ? "sr-only"
-              : "transition-colors duration-150 text-left text-neutral-gray font-medium text-sm group-focus-within/select:text-neutral-dark-gray group-data-[state=open]/select:text-neutral-dark-gray mb-1.5 block" +
-                  (disabled ? " cursor-not-allowed" : "")
-          )}
+              : `transition-colors duration-150 text-left text-gray-200 font-medium text-sm group-focus-within/select:text-gray-100 group-data-[state=open]/select:text-gray-100 mb-1.5 block ${disabled ? "cursor-not-allowed" : ""}`.trim()
+          }
         >
           {label}
           {required && <span className="text-red-200 ml-1">*</span>}
@@ -188,39 +186,38 @@ const Select = forwardRef<HTMLButtonElement, SelectProps>((props, ref) => {
               ref={ref}
               id={id}
               data-slot="select-trigger"
-              className={cn(
-                "group/select data-[placeholder]:text-muted-foreground [&_svg:not([class*='text-'])]:text-muted-foreground focus-visible:border-none outline-none",
-                disabled && "cursor-not-allowed opacity-50"
-              )}
+              className={`
+                group/select data-[placeholder]:text-gray-200 [&_svg:not([class*='text-'])]:text-gray-200 focus-visible:border-none outline-none
+                ${disabled ? "cursor-not-allowed opacity-50" : ""}
+              `.trim().replace(/\s+/g, ' ')}
               disabled={disabled}
               aria-invalid={isInvalid}
               {...restProps}
             >
               <div
                 // Actually looks like the button now
-                className={cn(
-                  "flex flex-row gap-2 items-center py-1.5 px-3 rounded-lg border-1 shadow-xs shadow-black/20 transition-colors border-input aria-invalid:border-destructive w-full min-w-32 justify-between bg-transparent text-base whitespace-nowrap outline-none disabled:cursor-not-allowed disabled:opacity-50 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-                  "transition-colors duration-150 group-focus-within/select:!ring-[2px] group-focus-within/select:!ring-offset-2 group-data-[state=open]/select:!ring-[2px] group-data-[state=open]/select:!ring-offset-2 text-left",
-                  isInvalid
+                className={`
+                  flex flex-row gap-2 items-center py-1.5 px-3 rounded-lg border-1 shadow-xs shadow-black/20 transition-colors border-gray-400 aria-invalid:border-destructive w-full min-w-32 justify-between bg-transparent text-base whitespace-nowrap outline-none disabled:cursor-not-allowed disabled:opacity-50 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4
+                  transition-colors duration-150 group-focus-within/select:!ring-[2px] group-focus-within/select:!ring-offset-2 group-data-[state=open]/select:!ring-[2px] group-data-[state=open]/select:!ring-offset-2 text-left
+                  ${isInvalid
                     ? "group-focus-within/select:!ring-red-200 group-data-[state=open]/select:!ring-red-200"
-                    : "group-focus-within/select:!ring-brand-mute-green group-data-[state=open]/select:!ring-brand-mute-green",
-                  className
-                )}
+                    : "group-focus-within/select:!ring-green-200 group-data-[state=open]/select:!ring-green-200"}
+                  ${className}
+                `.trim().replace(/\s+/g, ' ')}
               >
                 {iconLeft && (
                   <RadixSelect.Icon
-                    className="m-auto text-neutral-gray group-focus-within/select:text-neutral-dark-gray group-data-[state=open]/select:text-neutral-dark-gray transition-colors duration-150"
+                    className="m-auto text-gray-200 group-focus-within/select:text-gray-100 group-data-[state=open]/select:text-gray-100 transition-colors duration-150"
                     asChild
                   >
                     <Icon type={iconLeft} size="md" />
                   </RadixSelect.Icon>
                 )}
                 <span
-                  className={cn(
-                    "px-0.5 w-full transition-colors duration-150 text-black",
-                    !hasValue &&
-                      "text-neutral-gray group-focus-within/select:text-neutral-dark-gray group-data-[state=open]/select:text-neutral-dark-gray"
-                  )}
+                  className={`
+                    px-0.5 w-full transition-colors duration-150 text-black
+                    ${!hasValue ? "text-gray-200 group-focus-within/select:text-gray-100 group-data-[state=open]/select:text-gray-100" : ""}
+                  `.trim().replace(/\s+/g, ' ')}
                 >
                   {props.multiple && multiDisplayValue ? (
                     <span className="line-clamp-1">{multiDisplayValue}</span>
@@ -232,7 +229,7 @@ const Select = forwardRef<HTMLButtonElement, SelectProps>((props, ref) => {
                   <Icon
                     type="arrow_drop_down"
                     size="md"
-                    className="text-neutral-gray group-focus-within/select:text-neutral-dark-gray group-data-[state=open]/select:text-neutral-dark-gray transition-colors duration-150"
+                    className="text-gray-200 group-focus-within/select:text-gray-100 group-data-[state=open]/select:text-gray-100 transition-colors duration-150"
                   />
                 </RadixSelect.Icon>
               </div>
@@ -241,7 +238,7 @@ const Select = forwardRef<HTMLButtonElement, SelectProps>((props, ref) => {
               <RadixSelect.Content
                 data-slot="select-content"
                 position="popper"
-                className="bg-popover text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 relative z-50 max-h-(--radix-select-content-available-height) min-w-[8rem] origin-(--radix-select-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-md border-1 border-neutral-light-gray shadow-md data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1"
+                className="bg-white text-gray-100 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 relative z-50 max-h-(--radix-select-content-available-height) min-w-[8rem] origin-(--radix-select-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-md border-1 border-gray-400 shadow-md data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1"
               >
                 <RadixSelect.ScrollUpButton
                   data-slot="select-scroll-up-button"
@@ -258,7 +255,7 @@ const Select = forwardRef<HTMLButtonElement, SelectProps>((props, ref) => {
                           {val.groupName && (
                             <RadixSelect.Label
                               data-slot="select-label"
-                              className="text-muted-foreground px-2 py-1.5 text-xs"
+                              className="text-gray-200 px-2 py-1.5 text-xs"
                             >
                               {val.groupName}
                             </RadixSelect.Label>
@@ -335,7 +332,7 @@ const Select = forwardRef<HTMLButtonElement, SelectProps>((props, ref) => {
         </SelectContext.Provider>
 
         {hint && (
-          <span className="text-neutral-gray font-normal text-xs">{hint}</span>
+          <span className="text-gray-200 font-normal text-xs">{hint}</span>
         )}
         {error && <span className="text-red-400 text-xs">{error}</span>}
       </div>
@@ -352,7 +349,7 @@ function Item({ label, value, icon }: InnerValue) {
       value={value}
       data-slot="select-item"
       onSelect={multiple ? (e) => e.preventDefault() : undefined}
-      className="focus:bg-accent focus:text-accent-foreground [&_svg:not([class*='text-'])]:text-muted-foreground relative flex w-full cursor-default items-center gap-2 rounded-sm py-1.5 pr-8 pl-2 text-sm outline-hidden select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2"
+      className="focus:bg-gray-50 focus:text-gray-100 [&_svg:not([class*='text-'])]:text-gray-200 relative flex w-full cursor-default items-center gap-2 rounded-sm py-1.5 pr-8 pl-2 text-sm outline-hidden select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2"
     >
       <span className="absolute right-2 flex size-3.5 items-center justify-center">
         {multiple ? (
@@ -367,7 +364,7 @@ function Item({ label, value, icon }: InnerValue) {
         <Icon
           type={icon}
           size="md"
-          className="text-neutral-gray shrink-0 pointer-events-none"
+          className="text-gray-200 shrink-0 pointer-events-none"
         />
       )}
       <RadixSelect.ItemText>{label}</RadixSelect.ItemText>
@@ -392,11 +389,11 @@ function SwitchItem({ label, id, checked, onChange, icon }: SwitchValue) {
       aria-checked={internalChecked}
       data-slot="select-switch-item"
       onClick={handleClick}
-      className="focus:bg-accent focus:text-accent-foreground relative flex w-full cursor-pointer items-center justify-between gap-2 rounded-sm py-1.5 px-2 text-sm outline-hidden select-none hover:bg-accent"
+      className="focus:bg-gray-50 focus:text-gray-100 relative flex w-full cursor-pointer items-center justify-between gap-2 rounded-sm py-1.5 px-2 text-sm outline-hidden select-none hover:bg-gray-50"
     >
       <div className="flex items-center gap-2">
         {icon && (
-          <Icon type={icon} size="md" className="text-neutral-gray shrink-0" />
+          <Icon type={icon} size="md" className="text-gray-200 shrink-0" />
         )}
         <span>{label}</span>
       </div>
@@ -406,19 +403,19 @@ function SwitchItem({ label, id, checked, onChange, icon }: SwitchValue) {
         role="switch"
         aria-checked={internalChecked}
         onClick={handleClick}
-        className={cn(
-          "relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent",
-          "transition-colors duration-200 ease-in-out",
-          internalChecked ? "bg-[#149184]" : "bg-neutral-light-gray"
-        )}
+        className={`
+          relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent
+          transition-colors duration-200 ease-in-out
+          ${internalChecked ? "bg-[#149184]" : "bg-gray-400"}
+        `.trim().replace(/\s+/g, ' ')}
       >
         <span
           aria-hidden="true"
-          className={cn(
-            "pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0",
-            "transition duration-200 ease-in-out",
-            internalChecked ? "translate-x-4" : "translate-x-0"
-          )}
+          className={`
+            pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0
+            transition duration-200 ease-in-out
+            ${internalChecked ? "translate-x-4" : "translate-x-0"}
+          `.trim().replace(/\s+/g, ' ')}
         />
       </button>
     </div>
@@ -437,10 +434,10 @@ function ActionButtonItem({ label, icon, onClick }: ActionButton) {
       type="button"
       data-slot="select-action-button"
       onClick={handleClick}
-      className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-sm py-1.5 px-2 text-sm outline-hidden select-none border border-dashed border-[oklch(var(--neutral-dark-gray)_/_30%)] hover:bg-accent transition-colors mt-1"
+      className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-sm py-1.5 px-2 text-sm outline-hidden select-none border border-dashed border-[oklch(var(--gray-100)_/_30%)] hover:bg-gray-50 transition-colors mt-1"
     >
       {icon && (
-        <Icon type={icon} size="md" className="text-neutral-gray shrink-0" />
+        <Icon type={icon} size="md" className="text-gray-200 shrink-0" />
       )}
       <span>{label}</span>
     </button>

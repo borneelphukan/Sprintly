@@ -1,20 +1,15 @@
 import * as ProgressPrimitive from "@radix-ui/react-progress";
 import * as React from "react";
 
-import { cn } from "../utils";
-
 function Progress({
-  className,
+  className = "",
   value,
   ...props
 }: React.ComponentProps<typeof ProgressPrimitive.Root>) {
   return (
     <ProgressPrimitive.Root
       data-slot="progress"
-      className={cn(
-        "bg-primary/20 relative h-2 w-full overflow-hidden rounded-full",
-        className
-      )}
+      className={`bg-primary/20 relative h-2 w-full overflow-hidden rounded-full ${className}`.trim()}
       {...props}
     >
       <ProgressPrimitive.Indicator

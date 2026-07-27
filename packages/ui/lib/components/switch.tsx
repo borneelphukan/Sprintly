@@ -1,11 +1,7 @@
 import * as React from "react";
 import { forwardRef, useState } from "react";
 
-import { cn } from "../utils";
-import { Label } from "./label";
-import { Layout } from "./layout";
-
-type SwitchProps = Omit<
+export type SwitchProps = Omit<
   React.ComponentPropsWithoutRef<"button">,
   "onChange"
 > & {
@@ -22,7 +18,7 @@ type SwitchProps = Omit<
 const Switch = forwardRef<HTMLButtonElement, SwitchProps>(
   (
     {
-      className,
+      className = "",
       id,
       label,
       hideLabel,
@@ -55,18 +51,16 @@ const Switch = forwardRef<HTMLButtonElement, SwitchProps>(
     };
 
     return (
-      <Layout className={cn(disabled && "cursor-not-allowed opacity-50")}>
+      <div className={`flex flex-col gap-1.5 ${disabled ? "cursor-not-allowed opacity-50" : ""}`}>
         <div className="flex items-center justify-between">
-          <Label
+          <label
             htmlFor={id}
             onClick={handleClick}
-            className={cn(
-              disabled ? "text-gray-400" : "text-gray-900",
-              hideLabel && "sr-only"
-            )}
+            className={`text-sm font-medium ${disabled ? "text-gray-400" : "text-gray-100"
+              } ${hideLabel ? "sr-only" : "cursor-pointer"}`}
           >
             {label}
-          </Label>
+          </label>
 
           <button
             id={id}
@@ -78,35 +72,32 @@ const Switch = forwardRef<HTMLButtonElement, SwitchProps>(
             disabled={disabled}
             onClick={handleClick}
             {...props}
-            className={cn(
-              "relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent outline-none",
-              "focus:!ring-[2px] focus:!ring-offset-2 focus-visible:!ring-[2px] focus-visible:!ring-offset-2",
-              error
-                ? "focus:!ring-red-200 focus-visible:!ring-red-200"
-                : "focus:!ring-brand-mute-green focus-visible:!ring-brand-mute-green",
-              "transition-colors duration-200 ease-in-out",
-              "ml-2",
-              disabled ? "opacity-50 cursor-not-allowed" : "",
-              displayChecked ? "bg-[#149184]" : "bg-neutral-light-gray",
-              className
-            )}
+            className={`
+              relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent outline-none
+              focus:ring-2 focus:ring-offset-2 focus:ring-blue-500/20
+              transition-colors duration-200 ease-in-out
+              ml-2
+              ${disabled ? "opacity-50 cursor-not-allowed" : ""}
+              ${displayChecked ? "bg-blue-500" : "bg-gray-400"}
+              ${className}
+            `.trim().replace(/\s+/g, ' ')}
           >
             <span
               aria-hidden="true"
-              className={cn(
-                "pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0",
-                "transition duration-200 ease-in-out",
-                displayChecked ? "translate-x-5" : "translate-x-0"
-              )}
+              className={`
+                pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0
+                transition duration-200 ease-in-out
+                ${displayChecked ? "translate-x-5" : "translate-x-0"}
+              `.trim().replace(/\s+/g, ' ')}
             />
           </button>
         </div>
 
         {hint && (
-          <span className="text-neutral-gray font-normal text-xs">{hint}</span>
+          <span className="text-gray-100/70 font-normal text-xs leading-tight">{hint}</span>
         )}
         {error && <span className="text-red-400 text-xs">{error}</span>}
-      </Layout>
+      </div>
     );
   }
 );

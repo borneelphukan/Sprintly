@@ -18,13 +18,12 @@ type CalendarModeProps = {
   onSelect?: (value: Date | Date[] | DateRange | undefined) => void;
 };
 
-import { cn } from "../utils";
 import { Button, buttonVariants } from "./button";
 import { Input } from "./input";
 import { format, isValid, parse } from "date-fns";
 
 function Calendar({
-  className,
+  className = "",
   classNames,
   showOutsideDays = true,
   captionLayout = "label",
@@ -92,17 +91,17 @@ function Calendar({
 
   return (
     <div
-      className={cn(
-        "bg-background group/calendar p-3 [--cell-size:--spacing(8)] [[data-slot=card-content]_&]:bg-transparent [[data-slot=popover-content]_&]:bg-transparent",
-        String.raw`rtl:**:[.rdp-button\_next>svg]:rotate-180`,
-        String.raw`rtl:**:[.rdp-button\_previous>svg]:rotate-180`,
-        className
-      )}
+      className={`
+        bg-white group/calendar p-3 [--cell-size:--spacing(8)] [[data-slot=card-content]_&]:bg-transparent [[data-slot=popover-content]_&]:bg-transparent
+        ${String.raw`rtl:**:[.rdp-button\_next>svg]:rotate-180`}
+        ${String.raw`rtl:**:[.rdp-button\_previous>svg]:rotate-180`}
+        ${className}
+      `.trim().replace(/\s+/g, ' ')}
     >
       <DayPicker
         locale={de}
         showOutsideDays={showOutsideDays}
-        className={cn("w-fit")}
+        className="w-fit"
         captionLayout={captionLayout}
         formatters={{
           formatMonthDropdown: (date) =>
@@ -110,111 +109,61 @@ function Calendar({
           ...formatters,
         }}
         classNames={{
-          root: cn("w-fit", defaultClassNames.root),
-          months: cn(
-            "flex gap-4 flex-col md:flex-row relative",
-            defaultClassNames.months
-          ),
-          month: cn("flex flex-col w-full gap-4", defaultClassNames.month),
-          nav: cn(
-            "flex items-center gap-1 w-full absolute top-0 inset-x-0 justify-end",
-            defaultClassNames.nav
-          ),
-          button_previous: cn(
-            buttonVariants({ variant: buttonVariant }),
-            "size-(--cell-size) aria-disabled:opacity-50 p-0 select-none hover:bg-accent hover:text-accent-foreground",
-            defaultClassNames.button_previous
-          ),
-          button_next: cn(
-            buttonVariants({ variant: buttonVariant }),
-            "size-(--cell-size) aria-disabled:opacity-50 p-0 select-none hover:bg-accent hover:text-accent-foreground",
-            defaultClassNames.button_next
-          ),
-          month_caption: cn(
-            "flex items-center justify-start h-(--cell-size) w-full pl-2",
-            defaultClassNames.month_caption
-          ),
-          dropdowns: cn(
-            "w-full flex items-center text-sm font-medium justify-center h-(--cell-size) gap-4",
-            defaultClassNames.dropdowns
-          ),
-          dropdown_root: cn(
-            "relative has-focus:border-ring border border-input shadow-xs has-focus:ring-ring/50 has-focus:ring-[3px] rounded-md",
-            defaultClassNames.dropdown_root
-          ),
-          dropdown: cn(
-            "absolute bg-popover inset-0 opacity-0",
-            defaultClassNames.dropdown
-          ),
-          caption_label: cn(
-            "select-none font-medium",
-            captionLayout === "label"
-              ? "text-sm"
-              : "rounded-md pl-2 pr-1 flex items-center gap-1 text-sm h-8 [&>svg]:text-muted-foreground [&>svg]:size-3.5",
-            defaultClassNames.caption_label
-          ),
+          root: `w-fit ${defaultClassNames.root || ""}`.trim(),
+          months: `flex gap-4 flex-col md:flex-row relative ${defaultClassNames.months || ""}`.trim(),
+          month: `flex flex-col w-full gap-4 ${defaultClassNames.month || ""}`.trim(),
+          nav: `flex items-center gap-1 w-full absolute top-0 inset-x-0 justify-end ${defaultClassNames.nav || ""}`.trim(),
+          button_previous: `
+            ${buttonVariants({ variant: buttonVariant })}
+            size-(--cell-size) aria-disabled:opacity-50 p-0 select-none hover:bg-gray-50 hover:text-gray-100
+            ${defaultClassNames.button_previous || ""}
+          `.trim().replace(/\s+/g, ' '),
+          button_next: `
+            ${buttonVariants({ variant: buttonVariant })}
+            size-(--cell-size) aria-disabled:opacity-50 p-0 select-none hover:bg-gray-50 hover:text-gray-100
+            ${defaultClassNames.button_next || ""}
+          `.trim().replace(/\s+/g, ' '),
+          month_caption: `flex items-center justify-start h-(--cell-size) w-full pl-2 ${defaultClassNames.month_caption || ""}`.trim(),
+          dropdowns: `w-full flex items-center text-sm font-medium justify-center h-(--cell-size) gap-4 ${defaultClassNames.dropdowns || ""}`.trim(),
+          dropdown_root: `relative has-focus:border-ring border border-gray-400 shadow-xs has-focus:ring-ring/50 has-focus:ring-[3px] rounded-md ${defaultClassNames.dropdown_root || ""}`.trim(),
+          dropdown: `absolute bg-white inset-0 opacity-0 ${defaultClassNames.dropdown || ""}`.trim(),
+          caption_label: `
+            select-none font-medium
+            ${captionLayout === "label" ? "text-sm" : "rounded-md pl-2 pr-1 flex items-center gap-1 text-sm h-8 [&>svg]:text-gray-200 [&>svg]:size-3.5"}
+            ${defaultClassNames.caption_label || ""}
+          `.trim().replace(/\s+/g, ' '),
           table: "w-full border-collapse",
-          weekdays: cn("flex", defaultClassNames.weekdays),
-          weekday: cn(
-            "text-muted-foreground rounded-md flex-1 font-semibold text-[0.8rem] select-none",
-            defaultClassNames.weekday
-          ),
-          week: cn("flex w-full mt-2", defaultClassNames.week),
-          week_number_header: cn(
-            "select-none w-(--cell-size)",
-            defaultClassNames.week_number_header
-          ),
-          week_number: cn(
-            "text-[0.8rem] select-none text-muted-foreground",
-            defaultClassNames.week_number
-          ),
-          day: cn(
-            "relative w-full h-full p-0 text-center group/day aspect-square select-none",
-            defaultClassNames.day
-          ),
-          range_start: cn(
-            "rounded-l-full rounded-r-none bg-[#F0FDF4]",
-            defaultClassNames.range_start
-          ),
-          range_middle: cn(
-            "rounded-none bg-[#F0FDF4]",
-            defaultClassNames.range_middle
-          ),
-          range_end: cn(
-            "rounded-r-full rounded-l-none bg-[#F0FDF4]",
-            defaultClassNames.range_end
-          ),
-          today: cn(
-            "bg-accent text-accent-foreground rounded-full data-[selected=true]:rounded-full",
-            defaultClassNames.today
-          ),
-          outside: cn(
-            "text-neutral-light-gray aria-selected:text-neutral-light-gray",
-            defaultClassNames.outside
-          ),
-          disabled: cn(
-            "text-muted-foreground opacity-50",
-            defaultClassNames.disabled
-          ),
-          hidden: cn("invisible", defaultClassNames.hidden),
+          weekdays: `flex ${defaultClassNames.weekdays || ""}`.trim(),
+          weekday: `text-gray-200 rounded-md flex-1 font-semibold text-[0.8rem] select-none ${defaultClassNames.weekday || ""}`.trim(),
+          week: `flex w-full mt-2 ${defaultClassNames.week || ""}`.trim(),
+          week_number_header: `select-none w-(--cell-size) ${defaultClassNames.week_number_header || ""}`.trim(),
+          week_number: `text-[0.8rem] select-none text-gray-200 ${defaultClassNames.week_number || ""}`.trim(),
+          day: `relative w-full h-full p-0 text-center group/day aspect-square select-none ${defaultClassNames.day || ""}`.trim(),
+          range_start: `rounded-l-full rounded-r-none bg-[#F0FDF4] ${defaultClassNames.range_start || ""}`.trim(),
+          range_middle: `rounded-none bg-[#F0FDF4] ${defaultClassNames.range_middle || ""}`.trim(),
+          range_end: `rounded-r-full rounded-l-none bg-[#F0FDF4] ${defaultClassNames.range_end || ""}`.trim(),
+          today: `bg-gray-50 text-gray-100 rounded-full data-[selected=true]:rounded-full ${defaultClassNames.today || ""}`.trim(),
+          outside: `text-gray-400 aria-selected:text-gray-400 ${defaultClassNames.outside || ""}`.trim(),
+          disabled: `text-gray-200 opacity-50 ${defaultClassNames.disabled || ""}`.trim(),
+          hidden: `invisible ${defaultClassNames.hidden || ""}`.trim(),
           ...classNames,
         }}
         components={{
-          Root: ({ className, rootRef, ...props }) => {
+          Root: ({ className = "", rootRef, ...props }) => {
             return (
               <div
                 data-slot="calendar"
                 ref={rootRef}
-                className={cn(className)}
+                className={className}
                 {...props}
               />
             );
           },
-          Chevron: ({ className, orientation, ...props }) => {
+          Chevron: ({ className = "", orientation, ...props }) => {
             if (orientation === "left") {
               return (
                 <ChevronLeftIcon
-                  className={cn("size-4", className)}
+                  className={`size-4 ${className}`.trim()}
                   {...props}
                 />
               );
@@ -223,14 +172,14 @@ function Calendar({
             if (orientation === "right") {
               return (
                 <ChevronRightIcon
-                  className={cn("size-4", className)}
+                  className={`size-4 ${className}`.trim()}
                   {...props}
                 />
               );
             }
 
             return (
-              <ChevronDownIcon className={cn("size-4", className)} {...props} />
+              <ChevronDownIcon className={`size-4 ${className}`.trim()} {...props} />
             );
           },
           DayButton: CalendarDayButton,
@@ -287,7 +236,7 @@ function Calendar({
 }
 
 function CalendarDayButton({
-  className,
+  className = "",
   day,
   modifiers,
   ...props
@@ -316,13 +265,13 @@ function CalendarDayButton({
       data-range-start={modifiers.range_start}
       data-range-end={modifiers.range_end}
       data-range-middle={modifiers.range_middle}
-      className={cn(
-        "data-[selected-single=true]:bg-[#149184] data-[selected-single=true]:text-primary-foreground data-[selected-single=true]:hover:bg-[#149184] data-[range-middle=true]:bg-[#F0FDF4] data-[range-middle=true]:text-accent-foreground data-[range-middle=true]:hover:bg-[#F0FDF4] data-[range-start=true]:bg-[#149184] data-[range-start=true]:text-primary-foreground data-[range-start=true]:hover:bg-[#149184] data-[range-end=true]:bg-[#149184] data-[range-end=true]:text-primary-foreground data-[range-end=true]:hover:bg-[#149184] group-data-[focused=true]/day:border-ring group-data-[focused=true]/day:ring-ring/50 hover:bg-accent hover:text-accent-foreground flex aspect-square size-auto w-full min-w-(--cell-size) flex-col gap-1 leading-none font-normal rounded-full group-data-[focused=true]/day:relative group-data-[focused=true]/day:z-10 group-data-[focused=true]/day:ring-[3px] data-[range-middle=true]:rounded-none [&>span]:text-xs [&>span]:opacity-70",
-        isWeekend && "text-neutral-gray",
-        modifiers.outside && "text-neutral-light-gray",
-        defaultClassNames.day,
-        className
-      )}
+      className={`
+        data-[selected-single=true]:bg-[#149184] data-[selected-single=true]:text-primary-foreground data-[selected-single=true]:hover:bg-[#149184] data-[range-middle=true]:bg-[#F0FDF4] data-[range-middle=true]:text-gray-100 data-[range-middle=true]:hover:bg-[#F0FDF4] data-[range-start=true]:bg-[#149184] data-[range-start=true]:text-primary-foreground data-[range-start=true]:hover:bg-[#149184] data-[range-end=true]:bg-[#149184] data-[range-end=true]:text-primary-foreground data-[range-end=true]:hover:bg-[#149184] group-data-[focused=true]/day:border-ring group-data-[focused=true]/day:ring-ring/50 hover:bg-gray-50 hover:text-gray-100 flex aspect-square size-auto w-full min-w-(--cell-size) flex-col gap-1 leading-none font-normal rounded-full group-data-[focused=true]/day:relative group-data-[focused=true]/day:z-10 group-data-[focused=true]/day:ring-[3px] data-[range-middle=true]:rounded-none [&>span]:text-xs [&>span]:opacity-70
+        ${isWeekend ? "text-gray-200" : ""}
+        ${modifiers.outside ? "text-gray-400" : ""}
+        ${defaultClassNames.day || ""}
+        ${className}
+      `.trim().replace(/\s+/g, ' ')}
       {...props}
     />
   );

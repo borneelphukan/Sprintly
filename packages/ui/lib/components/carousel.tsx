@@ -3,7 +3,6 @@ import useEmblaCarousel, {
 } from "embla-carousel-react";
 import * as React from "react";
 
-import { cn } from "../utils";
 import { Button } from "./button";
 
 type CarouselApi = UseEmblaCarouselType[1];
@@ -44,7 +43,7 @@ function Carousel({
   opts,
   setApi,
   plugins,
-  className,
+  className = "",
   children,
   ...props
 }: React.ComponentProps<"div"> & CarouselProps) {
@@ -117,7 +116,7 @@ function Carousel({
     >
       <div
         onKeyDownCapture={handleKeyDown}
-        className={cn("relative", className)}
+        className={`relative ${className}`.trim()}
         role="region"
         aria-roledescription="carousel"
         data-slot="carousel"
@@ -129,7 +128,7 @@ function Carousel({
   );
 }
 
-function CarouselContent({ className, ...props }: React.ComponentProps<"div">) {
+function CarouselContent({ className = "", ...props }: React.ComponentProps<"div">) {
   const { carouselRef, orientation } = useCarousel();
 
   return (
@@ -139,18 +138,14 @@ function CarouselContent({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="carousel-content"
     >
       <div
-        className={cn(
-          "flex",
-          orientation === "horizontal" ? "-ml-4" : "-mt-4 flex-col",
-          className
-        )}
+        className={`flex ${orientation === "horizontal" ? "-ml-4" : "-mt-4 flex-col"} ${className}`.trim()}
         {...props}
       />
     </div>
   );
 }
 
-function CarouselItem({ className, ...props }: React.ComponentProps<"div">) {
+function CarouselItem({ className = "", ...props }: React.ComponentProps<"div">) {
   const { orientation } = useCarousel();
 
   return (
@@ -158,18 +153,14 @@ function CarouselItem({ className, ...props }: React.ComponentProps<"div">) {
       role="group"
       aria-roledescription="slide"
       data-slot="carousel-item"
-      className={cn(
-        "min-w-0 shrink-0 grow-0 basis-full",
-        orientation === "horizontal" ? "pl-4" : "pt-4",
-        className
-      )}
+      className={`min-w-0 shrink-0 grow-0 basis-full ${orientation === "horizontal" ? "pl-4" : "pt-4"} ${className}`.trim()}
       {...props}
     />
   );
 }
 
 function CarouselPrevious({
-  className,
+  className = "",
   variant = "secondary",
   size = "icon",
   ...props
@@ -182,13 +173,11 @@ function CarouselPrevious({
       data-slot="carousel-previous"
       variant={variant}
       size={size}
-      className={cn(
-        "absolute size-8 rounded-full",
-        orientation === "horizontal"
-          ? "top-1/2 -left-12 -translate-y-1/2"
-          : "-top-12 left-1/2 -translate-x-1/2 rotate-90",
-        className
-      )}
+      className={`
+        absolute size-8 rounded-full
+        ${orientation === "horizontal" ? "top-1/2 -left-12 -translate-y-1/2" : "-top-12 left-1/2 -translate-x-1/2 rotate-90"}
+        ${className}
+      `.trim().replace(/\s+/g, ' ')}
       disabled={!canScrollPrev}
       onClick={scrollPrev}
       icon={{ left: "arrow_left" }}
@@ -198,7 +187,7 @@ function CarouselPrevious({
 }
 
 function CarouselNext({
-  className,
+  className = "",
   variant = "secondary",
   size = "icon",
   ...props
@@ -211,13 +200,11 @@ function CarouselNext({
       data-slot="carousel-next"
       variant={variant}
       size={size}
-      className={cn(
-        "absolute size-8 rounded-full",
-        orientation === "horizontal"
-          ? "top-1/2 -right-12 -translate-y-1/2"
-          : "-bottom-12 left-1/2 -translate-x-1/2 rotate-90",
-        className
-      )}
+      className={`
+        absolute size-8 rounded-full
+        ${orientation === "horizontal" ? "top-1/2 -right-12 -translate-y-1/2" : "-bottom-12 left-1/2 -translate-x-1/2 rotate-90"}
+        ${className}
+      `.trim().replace(/\s+/g, ' ')}
       disabled={!canScrollNext}
       onClick={scrollNext}
       icon={{ right: "arrow_right" }}

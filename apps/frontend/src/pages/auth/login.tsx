@@ -1,12 +1,9 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import axiosInstance from "@/utils/axiosInstance";
-import { Input } from "@guwahati-jobs/ui";
-import { Button } from "@guwahati-jobs/ui";
+import { Input, Button, Icon } from "@guwahati-jobs/ui";
 import Head from "next/head";
 import Link from "next/link";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faBars, faCheckCircle, faX } from "@fortawesome/free-solid-svg-icons";
 import { jwtDecode } from "jwt-decode";
 
 const decodeToken = (token: string): { exp: number } | null => {
@@ -101,20 +98,20 @@ export default function LoginPage() {
         <h1 className="text-4xl font-bold mb-8 text-white">Welcome back!</h1>
         <ul className="space-y-4">
           <li className="flex items-center">
-            <span className="inline-block rounded-full p-1 mr-3">
-              <FontAwesomeIcon icon={faCheckCircle} />
+            <span className="inline-flex items-center justify-center rounded-full mr-3">
+              <Icon type="check_circle" size="sm" />
             </span>
             <span className="text-white">Simply login</span>
           </li>
           <li className="flex items-center">
-            <span className="inline-block rounded-full p-1 mr-3">
-              <FontAwesomeIcon icon={faCheckCircle} />
+            <span className="inline-flex items-center justify-center rounded-full mr-3">
+              <Icon type="check_circle" size="sm" />
             </span>
             <span className="text-white">Check ongoing applications</span>
           </li>
           <li className="flex items-center">
-            <span className="inline-block rounded-full p-1 mr-3">
-              <FontAwesomeIcon icon={faCheckCircle} />
+            <span className="inline-flex items-center justify-center rounded-full mr-3">
+              <Icon type="check_circle" size="sm" />
             </span>
             <span className="text-white">
               Simply apply for jobs hosted by Guwahati Jobs
@@ -155,7 +152,7 @@ export default function LoginPage() {
               className="text-white hover:text-gray-200"
               aria-label="Close menu"
             >
-              <FontAwesomeIcon icon={faX} />
+              <Icon type="close" size="md" />
             </button>
           </div>
           <InfoPanelContent />
@@ -176,84 +173,69 @@ export default function LoginPage() {
                 className="text-gray-600 hover:text-gray-900"
                 aria-label="Open menu"
               >
-                <FontAwesomeIcon icon={faBars} />
+                <Icon type="menu" size="md" />
               </button>
             </div>
 
             <div className="lg:block"></div>
 
             <div className="hidden md:block text-sm">
-              <span className="text-gray-600 mr-2">No account yet?</span>
+              Don't have an account?{" "}
               <Link href="/auth/register" legacyBehavior>
-                <a className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-400 font-medium">
-                  Registration
+                <a className="text-[#152e8d] hover:underline font-medium">
+                  Register
                 </a>
               </Link>
             </div>
           </div>
 
-          <div className="flex-grow flex items-center justify-center p-4">
-            <div className="w-full max-w-md">
-              <form onSubmit={handleLogin} className="w-full">
-                <p className="flex flex-row mx-auto justify-center text-sm text-gray-200 mb-1">
-                  Enter your credentials
-                </p>
-                <h2 className="flex flex-row mx-auto justify-center text-lg font-semibold mb-12">
-                  Log into Guwahati Jobs
+          <div className="flex-grow flex items-center justify-center p-6 sm:p-12">
+            <div className="w-full max-w-md space-y-8">
+              <div>
+                <h2 className="text-3xl font-extrabold text-gray-900">
+                  Log in to your account
                 </h2>
-                {error && (
-                  <p className="text-red-500 text-sm text-center -mt-3 mb-4">
-                    {error}
-                  </p>
-                )}
+                <p className="mt-2 text-sm text-gray-600">
+                  Access job applications and talent portal
+                </p>
+              </div>
 
-                <div className="flex flex-col space-y-4">
+              {error && (
+                <div className="p-3 bg-red-50 border border-red-200 text-red-600 rounded-md text-sm">
+                  {error}
+                </div>
+              )}
+
+              <form onSubmit={handleLogin} className="mt-8 space-y-6">
+                <div className="space-y-4">
                   <Input
-                    label="Your email"
+                    label="Email address"
                     id="email"
                     type="email"
+                    required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="name@example.com"
-                    required
+                    placeholder="you@example.com"
                   />
                   <Input
                     label="Password"
                     id="password"
                     type="password"
+                    required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter your password"
-                    required
+                    placeholder="••••••••"
                   />
-                  <div className="flex justify-between items-center -mt-2">
-                    <Link href="/auth/company_login" legacyBehavior>
-                      <a className="text-sm text-blue-600 hover:underline">
-                        Login as Employer
-                      </a>
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => router.push("/auth/forgot-password")}
-                      className="text-sm text-blue-600 hover:underline"
-                    >
-                      Forgot password?
-                    </button>
-                  </div>
+                </div>
+
+                <div>
                   <Button
-                    label={isLoading ? "Logging in..." : "Login"}
                     type="submit"
+                    label={isLoading ? "Logging in..." : "Log in"}
+                    className="w-full"
                     disabled={isLoading}
                   />
                 </div>
-                <p className="text-sm text-center mt-4 lg:hidden">
-                  No account yet?{" "}
-                  <Link href="/auth/register" legacyBehavior>
-                    <a className="text-blue-600 hover:underline">
-                      Registration
-                    </a>
-                  </Link>
-                </p>
               </form>
             </div>
           </div>

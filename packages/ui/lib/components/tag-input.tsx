@@ -4,7 +4,6 @@ import {
   type KeyboardEvent,
   type ChangeEvent,
 } from "react";
-import { cn } from "../utils";
 import { Icon } from "./icon";
 import { Layout } from "./layout";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
@@ -27,7 +26,7 @@ type TagInputProps = Omit<
 const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
   (
     {
-      className,
+      className = "",
       id,
       label,
       value = [],
@@ -122,16 +121,14 @@ const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
 
     const inputContainer = (
       <div
-        className={cn(
-          "flex flex-wrap gap-2 items-center py-2 px-3 rounded-lg border-1 border-neutral-light-gray/40 shadow-xs shadow-black/20 transition-colors min-h-[42px]",
-          (error || inputError) && "border-red-200",
-          "group-focus-within/input:!ring-[2px] group-focus-within/input:!ring-offset-2",
-          error || inputError
-            ? "group-focus-within/input:!ring-red-200"
-            : "group-focus-within/input:!ring-brand-mute-green",
-          options && "cursor-pointer",
-          className
-        )}
+        className={`
+          flex flex-wrap gap-2 items-center py-2 px-3 rounded-lg border-1 border-gray-400/40 shadow-xs shadow-black/20 transition-colors min-h-[42px]
+          ${error || inputError ? "border-red-200" : ""}
+          group-focus-within/input:!ring-[2px] group-focus-within/input:!ring-offset-2
+          ${error || inputError ? "group-focus-within/input:!ring-red-200" : "group-focus-within/input:!ring-green-200"}
+          ${options ? "cursor-pointer" : ""}
+          ${className}
+        `.trim().replace(/\s+/g, ' ')}
         onClick={(e) => {
           if (options) {
             if ((e.target as HTMLElement).tagName !== "INPUT") {
@@ -144,7 +141,7 @@ const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
         {value.map((tag, index) => (
           <span
             key={`${tag}-${index}`}
-            className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-neutral-gray/10 border border-neutral-black/20 text-sm font-medium text-neutral-black"
+            className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-gray-200/10 border border-gray-100/20 text-sm font-medium text-gray-100"
           >
             {tag}
             <button
@@ -153,7 +150,7 @@ const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
                 e.stopPropagation();
                 removeTag(index);
               }}
-              className="text-neutral-gray hover:text-neutral-black transition-colors outline-none flex items-center justify-center"
+              className="text-gray-200 hover:text-gray-100 transition-colors outline-none flex items-center justify-center"
             >
               <Icon type="close" size="xs" />
             </button>
@@ -161,11 +158,10 @@ const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
         ))}
 
         <input
-          className={cn(
-            "border-none flex-1 min-w-[120px] placeholder-neutral-gray focus:outline-none focus:placeholder-neutral-dark-gray text-sm leading-none bg-transparent",
-            "py-0.5",
-            options && "cursor-text"
-          )}
+          className={`
+            border-none flex-1 min-w-[120px] placeholder-gray-200 focus:outline-none focus:placeholder-gray-100 text-sm leading-none bg-transparent py-0.5
+            ${options ? "cursor-text" : ""}
+          `.trim().replace(/\s+/g, ' ')}
           id={id}
           ref={ref}
           value={inputValue}
@@ -181,7 +177,7 @@ const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
           <Icon
             type="arrow_drop_down"
             size="md"
-            className="text-neutral-gray ml-auto"
+            className="text-gray-200 ml-auto"
           />
         )}
       </div>
@@ -190,17 +186,14 @@ const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
     return (
       <Layout className={disabled ? "cursor-not-allowed opacity-50" : ""}>
         <label
-          className={cn(
-            "flex flex-col gap-1.5 group/input",
-            disabled && "pointer-events-none"
-          )}
+          className={`flex flex-col gap-1.5 group/input ${disabled ? "pointer-events-none" : ""}`.trim()}
           htmlFor={id}
         >
           <span
             className={
               hideLabel
                 ? "sr-only"
-                : "text-neutral-gray font-medium text-sm group-focus-within/input:text-neutral-dark-gray"
+                : "text-gray-200 font-medium text-sm group-focus-within/input:text-gray-100"
             }
           >
             {label}
@@ -220,14 +213,14 @@ const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
                       <button
                         key={opt}
                         type="button"
-                        className="text-left px-2 py-1.5 text-sm hover:bg-neutral-gray/10 rounded-sm transition-colors text-neutral-black"
+                        className="text-left px-2 py-1.5 text-sm hover:bg-gray-200/10 rounded-sm transition-colors text-gray-100"
                         onClick={() => handleOptionSelect(opt)}
                       >
                         {opt}
                       </button>
                     ))
                   ) : (
-                    <div className="px-2 py-1.5 text-sm text-neutral-gray italic">
+                    <div className="px-2 py-1.5 text-sm text-gray-200 italic">
                       No more options available
                     </div>
                   )}
@@ -241,7 +234,7 @@ const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
           {(hint || error || inputError) && (
             <div className="flex flex-col gap-1 pt-0.5">
               {hint && !error && !inputError && (
-                <span className="text-neutral-gray font-normal text-xs">
+                <span className="text-gray-200 font-normal text-xs">
                   {hint}
                 </span>
               )}

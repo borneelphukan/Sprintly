@@ -54,8 +54,6 @@
     "@tailwindcss/vite": "^4.1.12",
     "@tanstack/react-table": "^8.21.3",
     "@weser/schema": "^0.0.13",
-    "class-variance-authority": "^0.7.1",
-    "clsx": "^2.1.1",
     "date-fns": "^4.1.0",
     "embla-carousel-react": "^8.6.0",
     "lucide-react": "^0.541.0",
@@ -68,7 +66,6 @@
     "react-dropzone": "^14.3.8",
     "react-resizable-panels": "^3.0.5",
     "sonner": "^1.7.4",
-    "tailwind-merge": "^3.3.1",
     "tailwindcss": "^4.1.12",
     "vaul": "^1.1.2"
   },

@@ -3,7 +3,6 @@
 import * as ToggleGroupPrimitive from "@radix-ui/react-toggle-group";
 import * as React from "react";
 
-import { cn } from "../utils";
 import { toggleVariants, type ToggleVariant, type ToggleSize } from "./toggle";
 
 const ToggleGroupContext = React.createContext<{
@@ -15,7 +14,7 @@ const ToggleGroupContext = React.createContext<{
 });
 
 function ToggleGroup({
-  className,
+  className = "",
   variant,
   size,
   children,
@@ -29,10 +28,7 @@ function ToggleGroup({
       data-slot="toggle-group"
       data-variant={variant}
       data-size={size}
-      className={cn(
-        "group/toggle-group flex w-fit items-center rounded-md data-[variant=outline]:shadow-xs",
-        className
-      )}
+      className={`group/toggle-group flex w-fit items-center rounded-md data-[variant=outline]:shadow-xs ${className}`.trim()}
       {...props}
     >
       <ToggleGroupContext.Provider value={{ variant, size }}>
@@ -58,7 +54,7 @@ const ToggleGroupItem = React.forwardRef<
   ToggleGroupItemProps
 >(
   (
-    { className, children, variant, size, label, description, icon, ...props },
+    { className = "", children, variant, size, label, description, icon, ...props },
     ref
   ) => {
     const context = React.useContext(ToggleGroupContext);
@@ -70,27 +66,27 @@ const ToggleGroupItem = React.forwardRef<
           data-slot="toggle-group-item"
           data-variant={context.variant || variant}
           data-size={context.size || size}
-          className={cn(
-            "flex flex-1 items-center gap-4 border border-neutral-light-gray p-3 text-left transition-colors outline-none focus-visible:ring-1 focus-visible:ring-ring/50",
-            "data-[state=on]:bg-accent",
-            "data-[state=off]:bg-card",
-            "rounded-none first:rounded-l-md last:rounded-r-md",
-            "border-l-0 first:border-l",
-            "focus:z-10",
-            className
-          )}
+          className={`
+            flex flex-1 items-center gap-4 border border-gray-400 p-3 text-left transition-colors outline-none focus-visible:ring-1 focus-visible:ring-ring/50
+            data-[state=on]:bg-gray-50
+            data-[state=off]:bg-white
+            rounded-none first:rounded-l-md last:rounded-r-md
+            border-l-0 first:border-l
+            focus:z-10
+            ${className}
+          `.trim().replace(/\s+/g, ' ')}
           {...props}
         >
           {icon && (
             <div className="flex-shrink-0 rounded-md bg-gray-200 p-2">
-              <span className="material-symbols-outlined text-foreground">
+              <span className="material-symbols-outlined text-gray-100">
                 {icon}
               </span>
             </div>
           )}
           <div className="text-left">
-            <div className="text-base text-card-foreground">{label}</div>
-            <div className="text-sm text-muted-foreground">{description}</div>
+            <div className="text-base text-gray-100">{label}</div>
+            <div className="text-sm text-gray-200">{description}</div>
           </div>
         </ToggleGroupPrimitive.Item>
       );
@@ -102,14 +98,14 @@ const ToggleGroupItem = React.forwardRef<
         data-slot="toggle-group-item"
         data-variant={context.variant || variant}
         data-size={context.size || size}
-        className={cn(
-          toggleVariants({
+        className={`
+          ${toggleVariants({
             variant: context.variant || variant,
             size: context.size || size,
-          }),
-          "min-w-0 flex-1 shrink-0 rounded-none shadow-none first:rounded-l-md last:rounded-r-md focus:z-10 focus-visible:z-10 data-[variant=outline]:border-l-0 data-[variant=outline]:first:border-l",
-          className
-        )}
+          })}
+          min-w-0 flex-1 shrink-0 rounded-none shadow-none first:rounded-l-md last:rounded-r-md focus:z-10 focus-visible:z-10 data-[variant=outline]:border-l-0 data-[variant=outline]:first:border-l
+          ${className}
+        `.trim().replace(/\s+/g, ' ')}
         {...props}
       >
         {children || label}

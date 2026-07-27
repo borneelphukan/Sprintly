@@ -12,9 +12,7 @@ import {
   Transition,
   TransitionChild,
 } from "@headlessui/react";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faBars, faChevronDown, faX } from "@fortawesome/free-solid-svg-icons";
-import Sidebar from "./Sidebar";
+import { Icon } from "@guwahati-jobs/ui";
 
 type User = {
   first_name: string;
@@ -187,10 +185,10 @@ const Navbar = ({
                 aria-controls="mobile-sidebar"
               >
                 <span className="sr-only">Open menu</span>
-                <FontAwesomeIcon
-                  icon={mobileMenuOpen ? faX : faBars}
-                  className="h-6 w-6 text-gray-300"
-                  aria-hidden="true"
+                <Icon
+                  type={mobileMenuOpen ? "close" : "menu"}
+                  size="md"
+                  className="text-gray-300"
                 />
               </button>
             </div>

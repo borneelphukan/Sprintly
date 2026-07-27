@@ -1,6 +1,4 @@
 import * as React from "react";
-
-import { cn } from "../utils";
 import { Icon } from "./icon";
 
 type AlertVariant = "default" | "error" | "success" | "warning" | "neutral";
@@ -10,22 +8,22 @@ function alertVariants({
 }: {
   variant?: AlertVariant;
 } = {}) {
-  return cn(
-    "relative w-full rounded-lg border border-neutral-light-gray px-4 py-3 text-sm flex items-center gap-3 [&>svg]:shrink-0 [&>svg]:text-current [&>i]:shrink-0 [&>i]:text-current",
-    variant === "default" && "bg-card text-card-foreground",
-    variant === "error" &&
-      "bg-[#FEF3F2] text-[#B42318] border-black/10 [&>svg]:text-current *:data-[slot=alert-description]:text-current",
-    variant === "success" &&
-      "bg-[#F0FDF4] text-brand-mute-green border-black/10 [&>svg]:text-current *:data-[slot=alert-description]:text-current",
-    variant === "warning" &&
-      "bg-yellow-200/10 text-yellow-400 border-black/10 [&>svg]:text-current *:data-[slot=alert-description]:text-current",
-    variant === "neutral" &&
-      "bg-neutral-gray/10 text-neutral-black border-neutral-black/20 [&>svg]:text-current *:data-[slot=alert-description]:text-current"
-  );
+  const variantClasses: Record<AlertVariant, string> = {
+    default: "bg-white text-gray-100",
+    error: "bg-red-200/10 text-red-100 border-black/10 [&>svg]:text-current *:data-[slot=alert-description]:text-current",
+    success: "bg-green-200/10 text-green-200 border-black/10 [&>svg]:text-current *:data-[slot=alert-description]:text-current",
+    warning: "bg-yellow-200/10 text-yellow-400 border-black/10 [&>svg]:text-current *:data-[slot=alert-description]:text-current",
+    neutral: "bg-gray-200/10 text-gray-100 border-gray-100/20 [&>svg]:text-current *:data-[slot=alert-description]:text-current",
+  };
+
+  return `
+    relative w-full rounded-lg border border-gray-400 px-4 py-3 text-sm flex items-center gap-3 [&>svg]:shrink-0 [&>svg]:text-current [&>i]:shrink-0 [&>i]:text-current
+    ${variantClasses[variant] || ""}
+  `.trim().replace(/\s+/g, ' ');
 }
 
 function Alert({
-  className,
+  className = "",
   variant = "default",
   children,
   ...props
@@ -44,7 +42,7 @@ function Alert({
     <div
       data-slot="alert"
       role="alert"
-      className={cn(alertVariants({ variant }), className)}
+      className={`${alertVariants({ variant })} ${className}`.trim()}
       {...props}
     >
       {icon && <Icon type={icon} />}
@@ -53,27 +51,24 @@ function Alert({
   );
 }
 
-function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
+function AlertTitle({ className = "", ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="alert-title"
-      className={cn("mb-1 font-medium leading-none tracking-tight", className)}
+      className={`mb-1 font-medium leading-none tracking-tight ${className}`.trim()}
       {...props}
     />
   );
 }
 
 function AlertDescription({
-  className,
+  className = "",
   ...props
 }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="alert-description"
-      className={cn(
-        "text-muted-foreground text-sm [&_p]:leading-relaxed",
-        className
-      )}
+      className={`text-gray-200 text-sm [&_p]:leading-relaxed ${className}`.trim()}
       {...props}
     />
   );

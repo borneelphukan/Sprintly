@@ -27,24 +27,24 @@ const Toaster = ({ ...props }: ToasterProps) => {
           toast:
             "group toast group-[.toaster]:shadow-lg group-[.toaster]:rounded-2xl py-4 px-6 gap-3 items-start w-full",
           description:
-            "group-[.toast]:text-muted-foreground group-[.toast]:font-normal group-[.toast]:text-sm",
+            "group-[.toast]:text-gray-200 group-[.toast]:font-normal group-[.toast]:text-sm",
           actionButton:
             "group-[.toast]:bg-primary group-[.toast]:text-primary-foreground",
           cancelButton:
-            "group-[.toast]:bg-muted group-[.toast]:text-muted-foreground",
+            "group-[.toast]:bg-gray-50 group-[.toast]:text-gray-200",
           title: "group-[.toast]:font-semibold group-[.toast]:text-base",
           icon: "group-[.toast]:mt-1 group-[.toast]:mr-1",
         },
       }}
       icons={{
         success: (
-          <Icon type="check" className="text-brand-tech-green font-bold" />
+          <Icon type="check" className="text-green-200 font-bold" />
         ),
-        info: <Icon type="info" className="text-blue-500" />,
-        warning: <Icon type="warning" className="text-yellow-400" />,
-        error: <Icon type="warning" className="text-red-500" />,
+        info: <Icon type="info" className="text-blue-200" />,
+        warning: <Icon type="warning" className="text-yellow-200" />,
+        error: <Icon type="warning" className="text-red-200" />,
         loading: (
-          <LoaderIcon className="size-5 animate-spin text-neutral-400" />
+          <LoaderIcon className="size-5 animate-spin text-gray-400" />
         ),
       }}
       {...props}
@@ -79,7 +79,7 @@ toast.success = (
       ...options,
       description: (
         <div className="flex items-center gap-2">
-          <span className="bg-neutral-600/20 text-neutral-600 text-xs px-1.5 py-0.5 rounded-md font-medium">
+          <span className="bg-gray-600/20 text-gray-600 text-xs px-1.5 py-0.5 rounded-md font-medium">
             {options.label}
           </span>
           <span>

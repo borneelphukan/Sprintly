@@ -1,36 +1,24 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faHome,
-  faUser,
-  faGear,
-  faRightFromBracket,
-  faPaperclip,
-  faQuestionCircle,
-  faChevronUp,
-  faChevronDown,
-  faChevronLeft,
-  faChevronRight,
-} from "@fortawesome/free-solid-svg-icons";
 import { useRouter } from "next/router";
+import { Icon, IconType } from "@guwahati-jobs/ui";
 
 type CandidateMenuItem = {
-  icon: typeof faHome;
+  icon: IconType;
   label: string;
   href?: string;
 };
 
 const candidateMenuItems: CandidateMenuItem[] = [
-  { icon: faHome, label: "Home", href: "/talent" },
-  { icon: faPaperclip, label: "Applications", href: "/talent/applications" },
+  { icon: "home", label: "Home", href: "/talent" },
+  { icon: "description", label: "Applications", href: "/talent/applications" },
   {
-    icon: faUser,
+    icon: "person",
     label: "Profile",
     href: "/talent/me",
   },
-  { icon: faGear, label: "Settings", href: "/talent/settings/profile" },
+  { icon: "settings", label: "Settings", href: "/talent/settings" },
 ];
 
 type User = {
@@ -41,7 +29,7 @@ type User = {
 type HomepageLink = {
   href: string;
   label: string;
-  icon?: typeof faHome;
+  icon?: IconType;
 };
 
 type SidebarProps = {
@@ -89,19 +77,19 @@ const Sidebar = ({
       ? candidateMenuItems
       : homepageLinks;
 
-  const bottomMenuItems = [
+  const bottomMenuItems: Array<{ icon: IconType; label: string; href: string }> = [
     {
-      icon: faUser,
+      icon: "person",
       label: "Profile",
       href: "/talent/me",
     },
     {
-      icon: faGear,
+      icon: "settings",
       label: "Go to settings",
-      href: "/talent/settings/profile",
+      href: "/talent/settings",
     },
     {
-      icon: faQuestionCircle,
+      icon: "help",
       label: "Support & Help Center",
       href: "/support",
     },
@@ -115,9 +103,10 @@ const Sidebar = ({
             href={item.href}
             className="flex items-center p-2 rounded-md text-sm font-medium text-gray-600 hover:bg-gray-400"
           >
-            <FontAwesomeIcon
-              icon={item.icon}
-              className="w-5 h-5 mr-3 flex-shrink-0 text-gray-300"
+            <Icon
+              type={item.icon}
+              size="sm"
+              className="mr-3 flex-shrink-0 text-gray-300"
             />
             <span>{item.label}</span>
           </Link>
@@ -128,9 +117,10 @@ const Sidebar = ({
           onClick={handleLogout}
           className="w-full flex items-center p-2 rounded-md text-sm font-medium text-red-600 hover:bg-red-50"
         >
-          <FontAwesomeIcon
-            icon={faRightFromBracket}
-            className="w-5 h-5 mr-3 flex-shrink-0"
+          <Icon
+            type="logout"
+            size="sm"
+            className="mr-3 flex-shrink-0"
           />
           <span>Log out</span>
         </button>
@@ -166,11 +156,12 @@ const Sidebar = ({
           )}
           <button
             onClick={() => setIsCollapsed(!isCollapsed)}
-            className="p-2 rounded-full hover:bg-gray-400"
+            className="p-2 rounded-full hover:bg-gray-400 flex items-center justify-center"
             title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
-            <FontAwesomeIcon
-              icon={isCollapsed ? faChevronRight : faChevronLeft}
+            <Icon
+              type={isCollapsed ? "chevron_right" : "chevron_left"}
+              size="sm"
             />
           </button>
         </div>
@@ -191,9 +182,10 @@ const Sidebar = ({
                 title={isCollapsed ? item.label : ""}
               >
                 {item.icon && (
-                  <FontAwesomeIcon
-                    icon={item.icon}
-                    className="w-5 h-5 flex-shrink-0"
+                  <Icon
+                    type={item.icon}
+                    size="md"
+                    className="flex-shrink-0"
                   />
                 )}
                 {!isCollapsed && (
@@ -244,9 +236,10 @@ const Sidebar = ({
                   )}
                 </div>
                 {!isCollapsed && (
-                  <FontAwesomeIcon
-                    icon={isUserMenuOpen ? faChevronUp : faChevronDown}
-                    className="w-4 h-4 text-gray-500"
+                  <Icon
+                    type={isUserMenuOpen ? "keyboard_arrow_up" : "keyboard_arrow_down"}
+                    size="xs"
+                    className="text-gray-500"
                   />
                 )}
               </div>

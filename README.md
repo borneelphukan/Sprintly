@@ -31,8 +31,7 @@ A comprehensive job board platform focused on the Guwahati region. This project 
 guwahati-jobs/
 ├── apps/
 │   ├── frontend/    # Next.js web application
-│   ├── server/      # NestJS API server
-│   └── storybook/   # UI component documentation
+│   └── server/      # NestJS API server
 ├── packages/
 │   └── ui/          # Shared UI components
 ├── turbo.json       # TurboRepo configuration

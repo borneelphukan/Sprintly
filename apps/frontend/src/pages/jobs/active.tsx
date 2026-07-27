@@ -1,11 +1,9 @@
 import React from "react";
 import DefaultLayout from "@/layout/DefaultLayout";
 import RecruiterSidebar from "@/components/layout/RecruiterSidebar";
-import { Button } from "@guwahati-jobs/ui";
+import { Button, Icon } from "@guwahati-jobs/ui";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/router";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faFileLines } from "@fortawesome/free-solid-svg-icons";
 
 const ActiveJobsPage = () => {
   const { user } = useAuth();
@@ -28,7 +26,7 @@ const ActiveJobsPage = () => {
         {/* Empty State */}
         <div className="flex flex-col items-center justify-center mt-40 text-center">
           <div className="w-12 h-12 bg-white rounded-xl flex items-center justify-center mb-6 border border-gray-200 shadow-sm">
-            <FontAwesomeIcon icon={faFileLines} className="text-gray-600 text-lg" />
+            <Icon type="description" size="md" className="text-gray-600" />
           </div>
           <h2 className="text-xl font-bold text-gray-900 mb-2">Create a job ad</h2>
           <p className="text-gray-200 mb-6 max-w-sm">

@@ -3,10 +3,7 @@ import { useRouter } from "next/router";
 import axiosInstance from "@/utils/axiosInstance";
 import Head from "next/head";
 import Link from "next/link";
-import { Input } from "@guwahati-jobs/ui";
-import { Button } from "@guwahati-jobs/ui";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faBars, faCheckCircle, faX } from "@fortawesome/free-solid-svg-icons";
+import { Input, Button, Icon } from "@guwahati-jobs/ui";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -120,22 +117,22 @@ export default function RegisterPage() {
         </h1>
         <ul className="space-y-4">
           <li className="flex items-center">
-            <span className="inline-block rounded-full p-1 mr-3">
-              <FontAwesomeIcon icon={faCheckCircle} />
+            <span className="inline-flex items-center justify-center rounded-full mr-3">
+              <Icon type="check_circle" size="sm" />
             </span>
             <span className="text-white">Find local job opportunities</span>
           </li>
           <li className="flex items-center">
-            <span className="inline-block rounded-full p-1 mr-3">
-              <FontAwesomeIcon icon={faCheckCircle} />
+            <span className="inline-flex items-center justify-center rounded-full mr-3">
+              <Icon type="check_circle" size="sm" />
             </span>
             <span className="text-white">
               Apply easily to verified listings
             </span>
           </li>
           <li className="flex items-center">
-            <span className="inline-block rounded-full p-1 mr-3">
-              <FontAwesomeIcon icon={faCheckCircle} />
+            <span className="inline-flex items-center justify-center rounded-full mr-3">
+              <Icon type="check_circle" size="sm" />
             </span>
             <span className="text-white">Manage your applications</span>
           </li>
@@ -171,7 +168,7 @@ export default function RegisterPage() {
               className="text-white hover:text-gray-200"
               aria-label="Close menu"
             >
-              <FontAwesomeIcon icon={faX} />
+              <Icon type="close" size="md" />
             </button>
           </div>
           <InfoPanelContent />
@@ -193,7 +190,7 @@ export default function RegisterPage() {
                 className="text-gray-600 hover:text-gray-900"
                 aria-label="Open menu"
               >
-                <FontAwesomeIcon icon={faBars} />
+                <Icon type="menu" size="md" />
               </button>
             </div>
             <div className="hidden lg:block text-2xl font-bold text-transparent">

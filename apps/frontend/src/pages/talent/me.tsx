@@ -1,17 +1,10 @@
 import React, { useState, useEffect } from "react";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faSpinner,
-  faEllipsis,
-  faFilePdf,
-  faMapMarkerAlt,
-} from "@fortawesome/free-solid-svg-icons";
 import Head from "next/head";
 import { useRouter } from "next/router";
 import { useAuth } from "@/context/AuthContext";
 import axiosInstance from "@/utils/axiosInstance";
 import DefaultLayout from "@/layout/DefaultLayout";
-import { Button } from "@guwahati-jobs/ui";
+import { Button, Icon } from "@guwahati-jobs/ui";
 
 type User = {
   id: number;
@@ -53,8 +46,8 @@ const Profile = () => {
         console.error("Error fetching user data:", err);
         setError(
           err.response?.data?.message ||
-            err.message ||
-            "An error occurred while fetching your profile."
+          err.message ||
+          "An error occurred while fetching your profile."
         );
       } finally {
         setIsLoading(false);
@@ -65,7 +58,7 @@ const Profile = () => {
   }, [isLoggedIn, authUser, isLoadingAuth]);
 
   const handleEditProfile = () => {
-    router.push("/talent/settings/profile");
+    router.push("/talent/settings");
   };
 
   const getFileNameFromUrl = (url: string) => {
@@ -92,12 +85,7 @@ const Profile = () => {
     return (
       <DefaultLayout>
         <div className="flex justify-center items-center min-h-screen bg-white">
-          <FontAwesomeIcon
-            icon={faSpinner}
-            spin
-            size="3x"
-            className="text-gray-400"
-          />
+          <Icon type="progress_activity" className="animate-spin text-gray-400 text-4xl" />
         </div>
       </DefaultLayout>
     );
@@ -129,7 +117,7 @@ const Profile = () => {
             <header className="flex justify-end mb-6">
               <Button
                 label="Edit Profile"
-                variant="secondary"
+                variant="primary"
                 onClick={handleEditProfile}
               />
             </header>
@@ -154,11 +142,8 @@ const Profile = () => {
                       {userData?.first_name} {userData?.last_name}
                     </h1>
                     {fullAddress && (
-                      <p className="text-gray-500 mt-1 flex items-center">
-                        <FontAwesomeIcon
-                          icon={faMapMarkerAlt}
-                          className="h-4 w-4 mr-2 text-gray-400"
-                        />
+                      <p className="text-gray-500 mt-1 flex items-center gap-2">
+                        <Icon type="location_on" size="xs" className="text-gray-400" />
                         {fullAddress}
                       </p>
                     )}
@@ -174,10 +159,7 @@ const Profile = () => {
                   <div className="bg-white rounded-lg border border-gray-400 p-4 flex items-center justify-between">
                     <div className="flex items-center space-x-4">
                       <div className="flex-shrink-0 flex items-center justify-center w-10 h-10 bg-gray-100 rounded-lg">
-                        <FontAwesomeIcon
-                          icon={faFilePdf}
-                          className="text-gray-600 h-5 w-5"
-                        />
+                        <Icon type="description" size="md" className="text-gray-600" />
                       </div>
                       <div>
                         <p className="font-medium text-gray-800 text-sm">
@@ -187,7 +169,7 @@ const Profile = () => {
                       </div>
                     </div>
                     <button className="text-gray-500 hover:text-gray-700">
-                      <FontAwesomeIcon icon={faEllipsis} className="h-5 w-5" />
+                      <Icon type="more_horiz" size="md" />
                     </button>
                   </div>
                 </div>

@@ -1,109 +1,56 @@
-import { Slot } from "@radix-ui/react-slot";
-import { ChevronRight, MoreHorizontal } from "lucide-react";
-import * as React from "react";
+import { useLinkComponent } from "./linkComponent";
+import { Icon } from "./icon";
+import React from "react";
 
-import { cn } from "../utils";
-
-function Breadcrumb({ ...props }: React.ComponentProps<"nav">) {
-  return <nav aria-label="breadcrumb" data-slot="breadcrumb" {...props} />;
+export interface BreadcrumbItem {
+  label: string;
+  href?: string;
 }
 
-function BreadcrumbList({ className, ...props }: React.ComponentProps<"ol">) {
-  return (
-    <ol
-      data-slot="breadcrumb-list"
-      className={cn(
-        "text-muted-foreground flex flex-wrap items-center gap-1.5 text-sm break-words sm:gap-2.5",
-        className
-      )}
-      {...props}
-    />
-  );
+interface BreadcrumbProps {
+  items: BreadcrumbItem[];
+  containerClasses?: string;
+  olClasses?: string;
+  linkClasses?: string;
+  activeClasses?: string;
+  svgClasses?: string;
 }
 
-function BreadcrumbItem({ className, ...props }: React.ComponentProps<"li">) {
-  return (
-    <li
-      data-slot="breadcrumb-item"
-      className={cn("inline-flex items-center gap-1.5", className)}
-      {...props}
-    />
-  );
-}
-
-function BreadcrumbLink({
-  asChild,
-  className,
-  ...props
-}: React.ComponentProps<"a"> & {
-  asChild?: boolean;
-}) {
-  const Comp = asChild ? Slot : "a";
+const Breadcrumb: React.FC<BreadcrumbProps> = ({
+  items,
+  containerClasses = "flex",
+  olClasses = "container flex items-center space-x-1 md:space-x-2 m-4 md:pl-20 pl-4",
+  linkClasses = "flex items-center text-sm font-normal text-gray-700 hover:text-blue-500 transition-colors uppercase tracking-[0.05em]",
+  activeClasses = "text-sm font-bold text-gray-900 uppercase tracking-[0.05em]",
+  svgClasses = "text-gray-400 mx-2"
+}) => {
+  const LinkComp = useLinkComponent();
 
   return (
-    <Comp
-      data-slot="breadcrumb-link"
-      className={cn("hover:text-foreground transition-colors", className)}
-      {...props}
-    />
+    <nav className={containerClasses} aria-label="Breadcrumb">
+      <ol className={olClasses}>
+        {items.map((item, index) => {
+          const isFirst = index === 0;
+          return (
+            <li key={index} className="flex items-center">
+              {!isFirst && (
+                <Icon type="keyboard_arrow_right" className={svgClasses} size="xs" />
+              )}
+              {item.href ? (
+                <LinkComp href={item.href} className={isFirst ? linkClasses : activeClasses}>
+                  {item.label}
+                </LinkComp>
+              ) : (
+                <span className={isFirst ? linkClasses : activeClasses}>
+                  {item.label}
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
   );
-}
-
-function BreadcrumbPage({ className, ...props }: React.ComponentProps<"span">) {
-  return (
-    <span
-      data-slot="breadcrumb-page"
-      role="link"
-      aria-disabled="true"
-      aria-current="page"
-      className={cn("text-foreground font-normal", className)}
-      {...props}
-    />
-  );
-}
-
-function BreadcrumbSeparator({
-  children,
-  className,
-  ...props
-}: React.ComponentProps<"li">) {
-  return (
-    <li
-      data-slot="breadcrumb-separator"
-      role="presentation"
-      aria-hidden="true"
-      className={cn("[&>svg]:size-3.5", className)}
-      {...props}
-    >
-      {children ?? <ChevronRight />}
-    </li>
-  );
-}
-
-function BreadcrumbEllipsis({
-  className,
-  ...props
-}: React.ComponentProps<"span">) {
-  return (
-    <span
-      data-slot="breadcrumb-ellipsis"
-      role="presentation"
-      aria-hidden="true"
-      className={cn("flex size-9 items-center justify-center", className)}
-      {...props}
-    >
-      <MoreHorizontal className="size-4" />
-      <span className="sr-only">More</span>
-    </span>
-  );
-}
-
-export {
-  Breadcrumb,
-  BreadcrumbEllipsis,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
 };
+
+export default Breadcrumb;
