@@ -10,7 +10,7 @@ import {
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
-} from "@guwahati-jobs/ui";
+} from "@sprintly/ui";
 import Autocomplete from "@/components/ui/Autocomplete";
 import { indianCities } from "@/constants/cities";
 
@@ -186,7 +186,7 @@ const CreateJobPage = () => {
                       <Autocomplete
                         label="Office / Location"
                         isRequired
-                        placeholder="e.g. Guwahati, India"
+                        placeholder="e.g. San Francisco, CA"
                         value={office}
                         onChange={setOffice}
                         suggestions={indianCities}

@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/router";
-import { Icon, IconType } from "@guwahati-jobs/ui";
+import { Icon, IconType } from "@sprintly/ui";
 
 type CandidateMenuItem = {
   icon: IconType;

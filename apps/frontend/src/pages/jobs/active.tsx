@@ -1,7 +1,7 @@
 import React from "react";
 import DefaultLayout from "@/layout/DefaultLayout";
 import RecruiterSidebar from "@/components/layout/RecruiterSidebar";
-import { Button, Icon } from "@guwahati-jobs/ui";
+import { Button, Icon } from "@sprintly/ui";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/router";
 

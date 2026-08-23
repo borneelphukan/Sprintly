@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { Input } from "@guwahati-jobs/ui";
-import { Button } from "@guwahati-jobs/ui";
+import { Input } from "@sprintly/ui";
+import { Button } from "@sprintly/ui";
 import Autocomplete from "@/components/ui/Autocomplete";
 import { indianCities } from "@/constants/cities";
 
@@ -32,8 +32,8 @@ const TestimonialSection = () => (
   <figure className="mt-8 rounded-lg bg-gray-50 p-6 shadow-sm">
     <blockquote className="text-base text-gray-700">
       <p>
-        Guwahati-jobs is great to use! We have a much larger amount of
-        candidates. Guwahati-jobs fits seamlessly into our process and is a
+        Sprintly is great to use! We have a much larger amount of
+        candidates. Sprintly fits seamlessly into our process and is a
         unique and efficient candidate generation tool, giving us access to
         highly relevant job boards we didn't know before and at the same time
         reducing enormously our effort in recruiting.”
@@ -232,7 +232,7 @@ export default function CompanyRegister() {
             <div className="text-left">
               <h2 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
                 Join over <span className="text-blue-600">100 companies</span>{" "}
-                countrywide who hire faster using Guwahati-Jobs.
+                countrywide who hire faster using Sprintly.
               </h2>
               <TestimonialSection />
               <TrustedCompanies />

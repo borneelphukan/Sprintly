@@ -1,5 +1,5 @@
 {
-    "name": "guwahati-jobs",
+    "name": "sprintly",
     "private": true,
     "scripts": {
         "build": "turbo build",

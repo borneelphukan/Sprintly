@@ -3,7 +3,7 @@ import { useRouter } from "next/router";
 import axiosInstance from "@/utils/axiosInstance";
 import Head from "next/head";
 import Link from "next/link";
-import { Input, Button, Icon } from "@guwahati-jobs/ui";
+import { Input, Button, Icon } from "@sprintly/ui";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -113,7 +113,7 @@ export default function RegisterPage() {
 
       <div className="mt-8">
         <h1 className="text-4xl font-bold mb-8 text-white">
-          Welcome to Guwahati Jobs!
+          Welcome to Sprintly!
         </h1>
         <ul className="space-y-4">
           <li className="flex items-center">
@@ -144,12 +144,12 @@ export default function RegisterPage() {
   return (
     <>
       <Head>
-        <title>Register | Guwahati Jobs</title>
+        <title>Register | Sprintly</title>
       </Head>
 
       <div className="min-h-screen lg:flex">
         <div className="hidden lg:flex lg:flex-col justify-between lg:w-2/5 bg-indigo-200 text-white p-12">
-          <div className="text-2xl font-bold text-white">Guwahati Jobs</div>
+          <div className="text-2xl font-bold text-white">Sprintly</div>
           <div className="flex-grow flex items-center">
             <InfoPanelContent />
           </div>
@@ -162,7 +162,7 @@ export default function RegisterPage() {
           } bg-indigo-600 text-white p-6 transition-transform duration-300 ease-in-out lg:hidden`}
         >
           <div className="flex justify-between items-center mb-8">
-            <div className="text-2xl font-bold text-white">Guwahati Jobs</div>
+            <div className="text-2xl font-bold text-white">Sprintly</div>
             <button
               onClick={() => setIsMobileMenuOpen(false)}
               className="text-white hover:text-gray-200"
@@ -183,7 +183,7 @@ export default function RegisterPage() {
           <div className="flex justify-between items-center p-4 lg:p-6">
             <div className="flex items-center justify-between w-full lg:hidden">
               <div className="text-2xl font-bold text-gray-800">
-                Guwahati Jobs
+                Sprintly
               </div>
               <button
                 onClick={() => setIsMobileMenuOpen(true)}
@@ -194,7 +194,7 @@ export default function RegisterPage() {
               </button>
             </div>
             <div className="hidden lg:block text-2xl font-bold text-transparent">
-              Guwahati Jobs
+              Sprintly
             </div>
             <div className="hidden md:block text-sm">
               <span className="text-gray-600 mr-2">

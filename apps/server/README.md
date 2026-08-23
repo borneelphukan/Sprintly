@@ -1,16 +1,16 @@
-# Guwahati Jobs Server
+# Sprintly Server
 
-Main Nest.js Server that powers Guwahati Job's internal services.
+Main Nest.js Server that powers Sprintly's internal services.
 
 ## Description
 
-Guwahati Jobs Server is the central backend component for the **Guwahati Job** ecosystem. Built with the powerful [Nest.js](https://nestjs.com/) framework (Node.js), it serves as the primary interface for database interactions, handles core business logic, and provides APIs consumed by other Guwahati Jobs services.
+Sprintly Server is the central backend component for the **Sprintly** ecosystem. Built with the powerful [Nest.js](https://nestjs.com/) framework (Node.js), it serves as the primary interface for database interactions, handles core business logic, and provides APIs consumed by other Sprintly services.
 
 This server ensures a consistent and reliable data layer and business logic foundation for the entire GJ platform.
 
 ## Features
 
-- **Centralized API:** Provides RESTful API endpoints for Guwahati Jobs website (job applications).
+- **Centralized API:** Provides RESTful API endpoints for Sprintly website (job applications).
 - **Database Interaction:** Manages connections and operations with the primary database.
 - **Business Logic:** Encapsulates core application logic.
 - **Scalable Architecture:** Leverages Nest.js modules for maintainability and scalability.
@@ -39,8 +39,8 @@ Follow these steps to get your development environment set up:
 1.  **Clone the repository:**
 
 ```bash
-git clone https://github.com/Graminate/guwahati-jobs-server.git
-cd guwahati-jobs-server
+git clone https://github.com/Graminate/sprintly-server.git
+cd sprintly-server
 ```
 
 2.  **Install dependencies:**

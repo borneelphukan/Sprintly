@@ -20,7 +20,7 @@ import {
   AlertDialogFooter,
   AlertDialogAction,
   AlertDialogCancel,
-} from "@guwahati-jobs/ui";
+} from "@sprintly/ui";
 
 type UserSettings = {
   firstName: string;
@@ -532,7 +532,7 @@ const SettingsPage = () => {
   return (
     <>
       <Head>
-        <title>Settings | Guwahati Jobs</title>
+        <title>Settings | Sprintly</title>
       </Head>
       <DefaultLayout>
         <div className="min-h-screen bg-white py-8 px-4 sm:px-6 lg:px-8 font-sans">

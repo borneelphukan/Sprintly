@@ -12,7 +12,7 @@ export default function Home() {
     <>
       <Head>
         <title>
-          Guwahati-Jobs | The Free Recruiting Tool To Hire Better, Faster
+          Sprintly | The Free Recruiting Tool To Hire Better, Faster
         </title>
         <meta
           name="description"
@@ -26,7 +26,7 @@ export default function Home() {
             <div className="flex flex-col ">
               <h1 className="text-4xl md:text-5xl max-w-4xl mx-auto font-extrabold text-black mb-6 leading-tight">
                 Recruiting software connecting job seekers and business owners
-                in and around Guwahati
+                anywhere
               </h1>
               <p className="text-lg md:text-xl text-blue-100 mb-10 max-w-2xl mx-auto">
                 Apply, interview, and find the best job for you and grow your

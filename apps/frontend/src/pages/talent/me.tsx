@@ -4,7 +4,7 @@ import { useRouter } from "next/router";
 import { useAuth } from "@/context/AuthContext";
 import axiosInstance from "@/utils/axiosInstance";
 import DefaultLayout from "@/layout/DefaultLayout";
-import { Button, Icon } from "@guwahati-jobs/ui";
+import { Button, Icon } from "@sprintly/ui";
 
 type User = {
   id: number;

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useRouter } from "next/router";
-import { Button, Input, Icon } from "@guwahati-jobs/ui";
+import { Button, Input, Icon } from "@sprintly/ui";
 
 const CareerPageSettings = () => {
   const router = useRouter();

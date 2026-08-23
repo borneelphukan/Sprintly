@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useRouter } from "next/router";
 import axiosInstance from "@/utils/axiosInstance";
-import { Button } from "@guwahati-jobs/ui";
-import { Input } from "@guwahati-jobs/ui";
+import { Button } from "@sprintly/ui";
+import { Input } from "@sprintly/ui";
 import Head from "next/head";
 
 export default function ForgotPassword() {
@@ -39,7 +39,7 @@ export default function ForgotPassword() {
   return (
     <>
       <Head>
-        <title>Reset Password | Guwahati-jobs.in</title>
+        <title>Reset Password | Sprintly.in</title>
       </Head>
 
       <div className="flex min-h-screen flex-col">

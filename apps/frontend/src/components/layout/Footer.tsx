@@ -11,10 +11,10 @@ const Footer = () => {
           {/* Column 1: Brand and Social */}
           <div className="md:col-span-1">
             <h3 className="text-xl font-semibold text-gray-900 mb-3">
-              Guwahati Jobs
+              Sprintly
             </h3>
             <p className="text-sm mb-4">
-              Connecting talent with opportunities in Guwahati.
+              Connecting talent with opportunities in the world.
             </p>
           </div>
 
@@ -130,7 +130,7 @@ const Footer = () => {
 
         {/* Bottom Bar: Copyright */}
         <div className="mt-8 pt-6 border-t border-gray-300 text-center text-sm text-dark ">
-          © {currentYear} Guwahati Jobs. All rights reserved.
+          © {currentYear} Sprintly. All rights reserved.
         </div>
       </div>
     </footer>

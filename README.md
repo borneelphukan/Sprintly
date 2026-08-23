@@ -1,6 +1,6 @@
-# Guwahati Jobs
+# Sprintly
 
-A comprehensive job board platform focused on the Guwahati region. This project is a monorepo containing a Next.js frontend, a NestJS backend, and shared UI libraries, managed with TurboRepo.
+A comprehensive job board platform focused on the Sprintly region. This project is a monorepo containing a Next.js frontend, a NestJS backend, and shared UI libraries, managed with TurboRepo.
 
 ## 🚀 Tech Stack
 
@@ -28,7 +28,7 @@ A comprehensive job board platform focused on the Guwahati region. This project 
 ## 📂 Project Structure
 
 ```text
-guwahati-jobs/
+sprintly/
 ├── apps/
 │   ├── frontend/    # Next.js web application
 │   └── server/      # NestJS API server
@@ -50,7 +50,7 @@ guwahati-jobs/
 1.  Clone the repository:
     ```bash
     git clone <repository-url>
-    cd guwahati-jobs
+    cd sprintly
     ```
 
 2.  Install dependencies:

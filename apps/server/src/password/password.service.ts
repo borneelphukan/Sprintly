@@ -72,7 +72,7 @@ export class PasswordService {
 
       await this.transporter.sendMail({
         to: email,
-        subject: 'Reset Guwahati-Jobs Candidate Password',
+        subject: 'Reset Sprintly Candidate Password',
         html: emailHTML,
       });
       return {
@@ -120,7 +120,7 @@ export class PasswordService {
 
       await this.transporter.sendMail({
         to: email,
-        subject: 'Reset Guwahati-Jobs Employer Password',
+        subject: 'Reset Sprintly Employer Password',
         html: emailHTML,
       });
       return {

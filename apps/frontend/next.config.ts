@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  transpilePackages: ["@guwahati-jobs/ui"],
+  transpilePackages: ["@sprintly/ui"],
 };
 
 export default nextConfig;

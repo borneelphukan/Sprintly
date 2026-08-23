@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Input } from "@guwahati-jobs/ui";
+import { Input } from "@sprintly/ui";
 
 type Props = {
   label?: string;

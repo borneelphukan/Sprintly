@@ -12,7 +12,7 @@ import {
   Transition,
   TransitionChild,
 } from "@headlessui/react";
-import { Icon } from "@guwahati-jobs/ui";
+import { Icon } from "@sprintly/ui";
 
 type User = {
   first_name: string;

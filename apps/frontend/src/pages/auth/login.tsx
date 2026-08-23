@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import axiosInstance from "@/utils/axiosInstance";
-import { Input, Button, Icon } from "@guwahati-jobs/ui";
+import { Input, Button, Icon } from "@sprintly/ui";
 import Head from "next/head";
 import Link from "next/link";
 import { jwtDecode } from "jwt-decode";
@@ -114,7 +114,7 @@ export default function LoginPage() {
               <Icon type="check_circle" size="sm" />
             </span>
             <span className="text-white">
-              Simply apply for jobs hosted by Guwahati Jobs
+              Simply apply for jobs hosted by Sprintly
             </span>
           </li>
         </ul>
@@ -129,12 +129,12 @@ export default function LoginPage() {
   return (
     <>
       <Head>
-        <title>Login | Guwahati Jobs</title>
+        <title>Login | Sprintly</title>
       </Head>
 
       <div className="min-h-screen lg:flex">
         <div className="hidden lg:flex lg:flex-col justify-between lg:w-2/5 bg-indigo-200 text-white p-12">
-          <div className="text-2xl font-bold text-white">Guwahati Jobs</div>
+          <div className="text-2xl font-bold text-white">Sprintly</div>
           <div className="flex-grow flex items-center">
             <InfoPanelContent />
           </div>
@@ -146,7 +146,7 @@ export default function LoginPage() {
           } bg-indigo-200 text-white p-6 transition-transform duration-300 ease-in-out lg:hidden`}
         >
           <div className="flex justify-between items-center mb-8">
-            <div className="text-2xl font-bold text-white">Guwahati Jobs</div>
+            <div className="text-2xl font-bold text-white">Sprintly</div>
             <button
               onClick={() => setIsMobileMenuOpen(false)}
               className="text-white hover:text-gray-200"
@@ -167,7 +167,7 @@ export default function LoginPage() {
         <div className="w-full lg:w-3/5 flex flex-col bg-white">
           <div className="flex justify-between items-center p-4 lg:p-6">
             <div className="flex items-center justify-between w-full lg:hidden">
-              <div className="text-2xl font-bold text-dark">Guwahati Jobs</div>
+              <div className="text-2xl font-bold text-dark">Sprintly</div>
               <button
                 onClick={() => setIsMobileMenuOpen(true)}
                 className="text-gray-600 hover:text-gray-900"

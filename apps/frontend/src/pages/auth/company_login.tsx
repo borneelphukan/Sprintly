@@ -4,8 +4,8 @@ import React, { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/router";
 import { useAuth } from "@/context/AuthContext";
-import { Input } from "@guwahati-jobs/ui";
-import { Button } from "@guwahati-jobs/ui";
+import { Input } from "@sprintly/ui";
+import { Button } from "@sprintly/ui";
 import axiosInstance from "@/utils/axiosInstance";
 
 export default function CompanyLogin() {
@@ -41,7 +41,7 @@ export default function CompanyLogin() {
   return (
     <>
       <Head>
-        <title>Company Login | GuwahatiJobs.in</title>
+        <title>Company Login | Sprintly.in</title>
       </Head>
       <div className="flex min-h-screen items-center justify-center bg-white px-4 py-12 sm:px-6 lg:px-8">
         <div className="w-full max-w-md space-y-8">
@@ -63,7 +63,7 @@ export default function CompanyLogin() {
           <div className="text-center">
             <p className="text-sm text-gray-600">Enter your credentials.</p>
             <h2 className="mt-2 text-center text-3xl font-bold tracking-tight text-gray-900">
-              Log into Guwahati-Jobs
+              Log into Sprintly
             </h2>
           </div>
 

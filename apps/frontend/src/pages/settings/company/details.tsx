@@ -18,7 +18,7 @@ import {
   AlertDialogFooter,
   AlertDialogAction,
   AlertDialogCancel,
-} from "@guwahati-jobs/ui";
+} from "@sprintly/ui";
 
 const CompanyDetailsPage = () => {
   const router = useRouter();

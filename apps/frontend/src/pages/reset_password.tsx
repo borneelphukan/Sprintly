@@ -3,8 +3,8 @@ import { useRouter } from "next/router";
 import Head from "next/head";
 import Swal from "sweetalert2";
 import Image from "next/image";
-import { Input } from "@guwahati-jobs/ui";
-import { Button } from "@guwahati-jobs/ui";
+import { Input } from "@sprintly/ui";
+import { Button } from "@sprintly/ui";
 import axiosInstance from "@/utils/axiosInstance";
 
 const ResetPasswordPage = () => {
@@ -101,7 +101,7 @@ const ResetPasswordPage = () => {
               <div className="flex-shrink-0">
                 <Image
                   src="/images/logo.png"
-                  alt="Guwahati-Jobs Logo"
+                  alt="Sprintly Logo"
                   width={80}
                   height={20}
                   priority
