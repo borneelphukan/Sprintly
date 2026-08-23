@@ -47,7 +47,7 @@ importers:
       '@fortawesome/svelte-fontawesome':
         specifier: ^0.2.3
         version: 0.2.4(@fortawesome/fontawesome-svg-core@6.7.2)(svelte@5.51.3)
-      '@guwahati-jobs/ui':
+      '@sprintly/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       '@headlessui/react':
