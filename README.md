@@ -1,10 +1,10 @@
 # Sprintly
 
-A comprehensive job board platform focused on the Sprintly region. This project is a monorepo containing a Next.js frontend, a NestJS backend, and shared UI libraries, managed with TurboRepo.
+A comprehensive job board platform focused on the Sprintly region. This project is a monorepo containing two Next.js frontend applications (one for talents, one for employers), a NestJS backend, and shared UI libraries, managed with TurboRepo.
 
 ## 🚀 Tech Stack
 
-### Frontend (`apps/frontend`)
+### Frontends (`apps/talents` & `apps/employers`)
 -   **Framework:** [Next.js 15](https://nextjs.org/) (React 19)
 -   **Styling:** [Tailwind CSS v4](https://tailwindcss.com/)
 -   **Language:** TypeScript
@@ -30,7 +30,8 @@ A comprehensive job board platform focused on the Sprintly region. This project 
 ```text
 sprintly/
 ├── apps/
-│   ├── frontend/    # Next.js web application
+│   ├── talents/     # Next.js web application for job seekers
+│   ├── employers/   # Next.js web application for job providers
 │   └── server/      # NestJS API server
 ├── packages/
 │   └── ui/          # Shared UI components
@@ -59,17 +60,20 @@ sprintly/
     ```
 
 3.  Environment Setup:
-    -   Create `.env` files in `apps/frontend` and `apps/server` based on their respective examples (if available) or required configurations.
+    -   Create `.env` files in `apps/talents`, `apps/employers` and `apps/server` based on their respective examples (if available) or required configurations.
 
 ### Running the Project
 
-To run the entire development environment (frontend + backend) in parallel:
+To run the entire development environment (both frontends + backend) in parallel:
 
 ```bash
 pnpm dev
 ```
 
 This command uses TurboRepo to start all applications in development mode.
+- `apps/talents` will run on port `3000`
+- `apps/employers` will run on port `3001`
+- `apps/server` will run on port `4000`
 
 ### Build
 
