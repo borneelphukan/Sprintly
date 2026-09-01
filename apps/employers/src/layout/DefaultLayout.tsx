@@ -14,10 +14,8 @@ type HomepageLink = {
 const homepageNavLinks: HomepageLink[] = [
   { href: "/", label: "Home" },
   { href: "/#features", label: "Features" },
-  { href: "/#how-it-works", label: "How it Works" },
   { href: "/pricing", label: "Pricing" },
-  { href: "/company", label: "Company" },
-  { href: "/resources", label: "Resources" },
+  { href: "http://localhost:3000", label: "For Talents" },
 ];
 
 type User = {

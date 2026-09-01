@@ -4,36 +4,41 @@ import React, { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/router";
 import { useAuth } from "@/context/AuthContext";
-import { Input } from "@sprintly/ui";
-import { Button } from "@sprintly/ui";
+import { Input, Button, toast } from "@sprintly/ui";
 import axiosInstance from "@/utils/axiosInstance";
 
 export default function CompanyLogin() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const { login } = useAuth();
   const router = useRouter();
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setIsLoading(true);
-    setError(null);
 
     try {
-      const response = await axiosInstance.post("/auth/login/job-provider", {
-        email,
-        password,
-      });
+      const response = await axiosInstance.post(
+        "/auth/login/job-provider",
+        { email, password },
+        { validateStatus: (status) => status < 500 }
+      );
+
+      if (response.status >= 400) {
+        toast.error(
+          response.data?.message || "Invalid credentials. Please try again."
+        );
+        setIsLoading(false);
+        return;
+      }
+
       const { token, user } = response.data;
       login(token);
       router.push("/onboarding/");
     } catch (err: any) {
       console.error("Login failed:", err);
-      setError(
-        err.response?.data?.message || "Invalid credentials. Please try again."
-      );
+      toast.error(err.message || "An unexpected error occurred.");
       setIsLoading(false);
     }
   };
@@ -102,12 +107,6 @@ export default function CompanyLogin() {
                 </div>
               </div>
             </div>
-
-            {error && (
-              <div className="text-center text-sm text-red-600 p-2 bg-red-50 rounded-md border border-red-200">
-                {error}
-              </div>
-            )}
 
             <div className="flex flex-col">
               <Button

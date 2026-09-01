@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import axiosInstance from "@/utils/axiosInstance";
-import { Input, Button, Icon } from "@sprintly/ui";
+import { Input, Button, Icon, toast } from "@sprintly/ui";
 import Head from "next/head";
 import Link from "next/link";
 import { jwtDecode } from "jwt-decode";
@@ -50,23 +50,25 @@ export default function LoginPage() {
     setError("");
 
     try {
-      const response = await axiosInstance.post("/auth/login/job-seeker", {
-        email,
-        password,
-      });
+      const response = await axiosInstance.post(
+        "/auth/login/job-seeker",
+        { email, password },
+        { validateStatus: (status) => status < 500 }
+      );
+
+      if (response.status >= 400) {
+        toast.error(
+          response.data?.message || "Invalid credentials. Please try again."
+        );
+        setIsLoading(false);
+        return;
+      }
 
       localStorage.setItem("token", response.data.token);
       router.push("/talent/home");
     } catch (err: any) {
       console.error("Login error:", err);
-
-      if (err.response && err.response.data && err.response.data.message) {
-        setError(err.response.data.message);
-      } else if (err.request) {
-        setError("No response from server. Please try again.");
-      } else {
-        setError(err.message || "An unexpected error occurred.");
-      }
+      toast.error(err.message || "An unexpected error occurred.");
     } finally {
       setIsLoading(false);
     }
@@ -199,12 +201,6 @@ export default function LoginPage() {
                   Access job applications and talent portal
                 </p>
               </div>
-
-              {error && (
-                <div className="p-3 bg-red-50 border border-red-200 text-red-600 rounded-md text-sm">
-                  {error}
-                </div>
-              )}
 
               <form onSubmit={handleLogin} className="mt-8 space-y-6">
                 <div className="space-y-4">

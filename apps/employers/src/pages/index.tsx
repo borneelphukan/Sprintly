@@ -7,7 +7,7 @@ import Footer from "@/components/layout/Footer";
 
 export default function Home() {
   const { isLoggedIn, isLoadingAuth } = useAuth();
-  const getStartedLink = isLoggedIn ? "/talent/home" : "/auth/register";
+  const getStartedLink = isLoggedIn ? "/recruiter/dashboard" : "/auth/company_register";
   return (
     <>
       <Head>
@@ -16,7 +16,7 @@ export default function Home() {
         </title>
         <meta
           name="description"
-          content="Attract, manage, and hire the best talent with Join. Post jobs for free, collaborate with your team, and streamline your recruiting process."
+          content="Attract, manage, and hire the best talent with Sprintly. Post jobs for free, collaborate with your team, and streamline your recruiting process."
         />
       </Head>
 
@@ -25,12 +25,10 @@ export default function Home() {
           <section className=" py-20 md:py-32 px-6 text-center">
             <div className="flex flex-col ">
               <h1 className="text-4xl md:text-5xl max-w-4xl mx-auto font-extrabold text-black mb-6 leading-tight">
-                Recruiting software connecting job seekers and business owners
-                anywhere
+                Recruiting software connecting you with top talent anywhere
               </h1>
               <p className="text-lg md:text-xl text-blue-100 mb-10 max-w-2xl mx-auto">
-                Apply, interview, and find the best job for you and grow your
-                confidence — one great job at a time.
+                Streamline your hiring, interview the best candidates, and build your dream team with ease.
               </p>
             </div>
 
@@ -44,7 +42,7 @@ export default function Home() {
                 isLoadingAuth ? "opacity-50 cursor-not-allowed" : ""
               }`}
             >
-              Get started for free
+              Start hiring for free
             </Link>
           </section>
 
@@ -148,7 +146,7 @@ export default function Home() {
                 {/* Testimonial 1 */}
                 <blockquote className="p-6 bg-white rounded-lg shadow-sm">
                   <p className="text-gray-700 italic mb-4">
-                    "Join has completely transformed our hiring process. It's
+                    "Sprintly has completely transformed our hiring process. It's
                     intuitive, saves us countless hours, and the collaboration
                     features are fantastic."
                   </p>
@@ -186,7 +184,7 @@ export default function Home() {
                     isLoadingAuth ? "opacity-50 cursor-not-allowed" : "" // Use context state
                   }`}
                 >
-                  Get started for free
+                  Start hiring for free
                 </Link>
               </div>
             </div>

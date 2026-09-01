@@ -87,15 +87,20 @@ const Navbar = ({
             <div className="hidden md:flex md:space-x-6">
               {pathname === "/" && (
                 <div className="flex flex-row">
-                  {homepageNavLinks.map((link) => (
-                    <Link
-                      key={link.label}
-                      href={link.href}
-                      className="text-sm font-medium text-black hover:text-indigo-200 px-3 py-2 rounded-md"
-                    >
-                      {link.label}
-                    </Link>
-                  ))}
+                  {homepageNavLinks.map((link) => {
+                    const isExternal = link.href.startsWith("http");
+                    return (
+                      <Link
+                        key={link.label}
+                        href={link.href}
+                        target={isExternal ? "_blank" : undefined}
+                        rel={isExternal ? "noopener noreferrer" : undefined}
+                        className="text-sm font-medium text-black hover:text-indigo-200 px-3 py-2 rounded-md"
+                      >
+                        {link.label}
+                      </Link>
+                    );
+                  })}
                 </div>
               )}
 
