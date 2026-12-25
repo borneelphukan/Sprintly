@@ -1,47 +1,62 @@
+import { cva, cx, type VariantProps } from "class-variance-authority";
 import React, { forwardRef } from "react";
 
-export type BadgeType = "default" | "success" | "error" | "warning" | "blue" | "outline" | "dotted" | "orange";
-export type BadgeSize = "sm" | "md" | "lg";
+import { Icon, type IconType } from "./icon";
 
-export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
-  label: string;
-  type?: BadgeType;
-  size?: BadgeSize;
-  iconLeft?: React.ReactNode;
-  iconRight?: React.ReactNode;
-}
-
-const typeClasses: Record<BadgeType, string> = {
-  default: "bg-gray-500 text-gray-100 border-gray-400",
-  success: "bg-green-400 text-green-200 border-green-200",
-  error: "bg-red-400 text-red-200 border-red-200",
-  warning: "bg-yellow-400 text-yellow-200 border-yellow-200",
-  blue: "bg-blue-400 text-blue-200 border-blue-200",
-  orange: "bg-blue-400 text-blue-200 border-blue-200",
-  outline: "bg-transparent text-gray-200 border-gray-400",
-  dotted: "bg-transparent text-gray-100 border-gray-400 border-dashed",
-};
-
-const sizeClasses: Record<BadgeSize, string> = {
-  sm: "text-[10px] px-3 py-1 gap-1",
-  md: "text-xs px-3.5 py-1 gap-1.5",
-  lg: "text-sm px-4 py-1.5 gap-2",
-};
-
-export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
-  ({ className = "", type = "default", size = "md", label, iconLeft, iconRight, ...props }, ref) => {
-    return (
-      <span
-        ref={ref}
-        className={`flex flex-row items-center justify-center rounded-full shrink-0 relative font-bold text-center whitespace-nowrap border uppercase tracking-tighter ${typeClasses[type]} ${sizeClasses[size]} ${className}`.trim().replace(/\s+/g, ' ')}
-        {...props}
-      >
-        {iconLeft && <span className="flex items-center justify-center">{iconLeft}</span>}
-        <span>{label}</span>
-        {iconRight && <span className="flex items-center justify-center">{iconRight}</span>}
-      </span>
-    );
-  }
+const badgeVariants = cva(
+  "flex flex-row items-center justify-center px-2 py-0.5 rounded-sm shrink-0 relative font-medium text-center whitespace-nowrap border",
+  {
+    variants: {
+      type: {
+        default: "bg-gray-300 text-dark",
+        success: "bg-green-200 text-white",
+        error: "bg-red-200 text-white",
+        warning: "bg-yellow-200 text-yellow-900",
+        blue: "bg-blue-200 text-white",
+        outline: "bg-transparent text-dark",
+        dotted: "bg-transparent text-dark border-gray-300 border-dashed",
+      },
+      size: {
+        sm: "text-xs gap-0.5",
+        md: "text-sm gap-1",
+        lg: "px-3 py-1 text-md gap-1.5",
+      },
+    },
+    defaultVariants: {
+      type: "default",
+      size: "md",
+    },
+  },
 );
 
-Badge.displayName = "Badge";
+// Drop down badge sizes by a step for icons, else they are too large
+const BadgeSizeToIconMap = {
+  lg: "md",
+  md: "base",
+  sm: "xs",
+} as const;
+
+type BadgeProps = React.ComponentPropsWithoutRef<"div"> &
+  VariantProps<typeof badgeVariants> & {
+    label: string;
+    iconLeft?: IconType;
+    iconRight?: IconType;
+  };
+
+export const Badge = forwardRef<HTMLDivElement, BadgeProps>(
+  ({ className, type, size, label, iconLeft, iconRight, ...props }, ref) => (
+    <span
+      ref={ref}
+      className={cx(badgeVariants({ type, size, className }))}
+      {...props}
+    >
+      {iconLeft && (
+        <Icon type={iconLeft} size={BadgeSizeToIconMap[size || "md"]} />
+      )}
+      <span>{label}</span>
+      {iconRight && (
+        <Icon type={iconRight} className={BadgeSizeToIconMap[size || "md"]} />
+      )}
+    </span>
+  ),
+);

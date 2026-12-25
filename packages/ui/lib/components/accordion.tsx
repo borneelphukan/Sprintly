@@ -1,117 +1,280 @@
-import * as AccordionPrimitive from "@radix-ui/react-accordion";
-import { ChevronDownIcon } from "lucide-react";
 import * as React from "react";
+import { Icon } from "./icon";
+import { cn } from "../utils";
 
 type AccordionMode = "text" | "card";
 
 interface AccordionContextValue {
+  activeValues: string[];
+  toggleItem: (value: string) => void;
   mode: AccordionMode;
 }
 
-const AccordionContext = React.createContext<AccordionContextValue>({
-  mode: "text",
-});
+const AccordionContext = React.createContext<AccordionContextValue | undefined>(
+  undefined,
+);
+
+interface AccordionItemContextValue {
+  value: string;
+}
+
+const AccordionItemContext = React.createContext<
+  AccordionItemContextValue | undefined
+>(undefined);
+
+const joinClasses = (...classes: (string | boolean | undefined)[]) => {
+  return classes.filter(Boolean).join(" ");
+};
+
+interface AccordionProps extends React.HTMLAttributes<HTMLDivElement> {
+  type?: "single" | "multiple";
+  collapsible?: boolean;
+  defaultValue?: string | string[];
+  value?: string | string[];
+  onValueChange?: (value: string | string[]) => void;
+  mode?: AccordionMode;
+}
 
 function Accordion({
+  type = "single",
+  collapsible = false,
+  defaultValue,
+  value: controlledValue,
+  onValueChange,
   mode = "text",
   className = "",
   ...props
-}: React.ComponentProps<typeof AccordionPrimitive.Root> & {
-  mode?: AccordionMode;
-}) {
+}: AccordionProps) {
+  const [internalValue, setInternalValue] = React.useState<string[]>(() => {
+    if (defaultValue) {
+      return Array.isArray(defaultValue) ? defaultValue : [defaultValue];
+    }
+    return [];
+  });
+
+  const activeValues = controlledValue
+    ? Array.isArray(controlledValue)
+      ? controlledValue
+      : [controlledValue]
+    : internalValue;
+
+  const toggleItem = React.useCallback(
+    (itemValue: string) => {
+      let nextValue: string[];
+
+      if (type === "single") {
+        const isAlreadyOpen = activeValues.includes(itemValue);
+        if (isAlreadyOpen) {
+          nextValue = collapsible ? [] : [itemValue];
+        } else {
+          nextValue = [itemValue];
+        }
+      } else {
+        nextValue = activeValues.includes(itemValue)
+          ? activeValues.filter((v) => v !== itemValue)
+          : [...activeValues, itemValue];
+      }
+
+      if (controlledValue === undefined) {
+        setInternalValue(nextValue);
+      }
+
+      if (onValueChange) {
+        onValueChange(type === "single" ? nextValue[0] || "" : nextValue);
+      }
+    },
+    [type, collapsible, activeValues, controlledValue, onValueChange],
+  );
+
+  const classes = joinClasses(mode === "card" ? "space-y-4" : "", className);
+
   return (
-    <AccordionContext.Provider value={{ mode }}>
-      <AccordionPrimitive.Root
-        data-slot="accordion"
-        className={`${mode === "card" ? "space-y-4" : ""} ${className}`.trim()}
-        {...props}
-      />
+    <AccordionContext.Provider value={{ activeValues, toggleItem, mode }}>
+      <div data-slot="accordion" className={classes} {...props} />
     </AccordionContext.Provider>
   );
 }
 
+interface AccordionItemProps extends React.HTMLAttributes<HTMLDivElement> {
+  value: string;
+}
+
 function AccordionItem({
+  value,
   className = "",
   ...props
-}: React.ComponentProps<typeof AccordionPrimitive.Item>) {
-  const { mode } = React.useContext(AccordionContext);
+}: AccordionItemProps) {
+  const context = React.useContext(AccordionContext);
+  if (!context) throw new Error("AccordionItem must be used within Accordion");
+
+  const isOpen = context.activeValues.includes(value);
+  const { mode } = context;
+
+  const classes = joinClasses(
+    mode === "text"
+      ? "border-b last:border-b-0 border-gray-200 dark:border-gray-700"
+      : "",
+    mode === "card"
+      ? "bg-white dark:bg-gray-800 rounded-xl border border-gray-400 dark:border-gray-700 shadow-sm hover:shadow-md transition-all duration-300"
+      : "",
+    className,
+  );
 
   return (
-    <AccordionPrimitive.Item
-      data-slot="accordion-item"
-      className={`
-        ${mode === "text" ? "border-b last:border-b-0 border-gray-400" : ""}
-        ${mode === "card" ? "bg-white text-gray-100 rounded-lg border border-gray-400 bg-gray-50" : ""}
-        ${className}
-      `.trim().replace(/\s+/g, ' ')}
-      {...props}
-    />
+    <AccordionItemContext.Provider value={{ value }}>
+      <div
+        data-slot="accordion-item"
+        data-state={isOpen ? "open" : "closed"}
+        className={classes}
+        {...props}
+      />
+    </AccordionItemContext.Provider>
   );
+}
+
+interface AccordionTriggerProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  subtitle?: React.ReactNode;
 }
 
 function AccordionTrigger({
   className = "",
   children,
   subtitle,
+  onClick,
   ...props
-}: React.ComponentProps<typeof AccordionPrimitive.Trigger> & {
-  subtitle?: React.ReactNode;
-}) {
-  const { mode } = React.useContext(AccordionContext);
+}: AccordionTriggerProps) {
+  const context = React.useContext(AccordionContext);
+  const itemContext = React.useContext(AccordionItemContext);
+
+  if (!context || !itemContext) {
+    throw new Error("AccordionTrigger must be used within AccordionItem");
+  }
+
+  const { mode, toggleItem, activeValues } = context;
+  const { value } = itemContext;
+  const isOpen = activeValues.includes(value);
+
+  const classes = joinClasses(
+    "focus-visible:border-ring focus-visible:ring-ring/50 flex flex-1 items-start justify-between gap-4 py-5 text-left text-base font-semibold transition-all outline-none group focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50 w-full",
+    mode === "text" ? "rounded-lg" : "",
+    mode === "card" ? "px-6 hover:bg-gray-50 dark:hover:bg-gray-700/50" : "",
+    className,
+  );
 
   return (
-    <AccordionPrimitive.Header className="flex">
-      <AccordionPrimitive.Trigger
+    <div className="flex">
+      <button
+        type="button"
         data-slot="accordion-trigger"
-        className={`
-          focus-visible:border-ring focus-visible:ring-ring/50 flex flex-1 items-start justify-between gap-4 py-4 text-left text-sm font-medium transition-all outline-none group focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50 [&[data-state=open]>svg]:rotate-180
-          ${mode === "text" ? "rounded-md" : ""}
-          ${mode === "card" ? "px-6" : ""}
-          ${className}
-        `.trim().replace(/\s+/g, ' ')}
+        data-state={isOpen ? "open" : "closed"}
+        className={classes}
+        onClick={(e) => {
+          toggleItem(value);
+          onClick?.(e);
+        }}
         {...props}
       >
-        <div className="flex flex-col gap-1">
-          <div className={mode === "text" ? "group-hover:underline" : ""}>
+        <div className="flex flex-col gap-1.5">
+          <div
+            className={joinClasses(
+              mode === "text" ? "group-hover:underline" : "",
+            )}
+          >
             {children}
           </div>
           {subtitle && (
-            <div className="text-gray-200 font-normal">{subtitle}</div>
+            <div className="text-gray-500 dark:text-gray-400 font-normal text-sm">
+              {subtitle}
+            </div>
           )}
         </div>
-        <ChevronDownIcon className="text-gray-200 pointer-events-none size-4 shrink-0 translate-y-0.5 transition-transform duration-200" />
-      </AccordionPrimitive.Trigger>
-    </AccordionPrimitive.Header>
+        <Icon
+          type="keyboard_arrow_down"
+          className={joinClasses(
+            "text-gray-400 pointer-events-none size-5 shrink-0 translate-y-0.5 transition-transform duration-300 ease-in-out",
+            isOpen ? "rotate-180" : "",
+          )}
+        />
+      </button>
+    </div>
   );
 }
+
+interface AccordionContentProps extends React.HTMLAttributes<HTMLDivElement> {}
 
 function AccordionContent({
   className = "",
   children,
   ...props
-}: React.ComponentProps<typeof AccordionPrimitive.Content>) {
-  const { mode } = React.useContext(AccordionContext);
+}: AccordionContentProps) {
+  const context = React.useContext(AccordionContext);
+  const itemContext = React.useContext(AccordionItemContext);
+
+  if (!context || !itemContext) {
+    throw new Error("AccordionContent must be used within AccordionItem");
+  }
+
+  const { mode, activeValues } = context;
+  const { value } = itemContext;
+  const isOpen = activeValues.includes(value);
+
+  const contentClasses = joinClasses(
+    "grid transition-all duration-300 ease-in-out text-sm",
+    mode === "card" ? "bg-transparent" : "",
+    className,
+  );
+
+  const innerClasses = joinClasses(
+    "pb-6 pt-0 leading-relaxed text-gray-600 dark:text-gray-300",
+    mode === "card" ? "px-6" : "",
+  );
 
   return (
-    <AccordionPrimitive.Content
+    <div
       data-slot="accordion-content"
-      className={`
-        data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down overflow-hidden
-        ${mode === "text" ? "text-sm" : ""}
-      `.trim().replace(/\s+/g, ' ')}
+      data-state={isOpen ? "open" : "closed"}
+      className={contentClasses}
+      style={{ gridTemplateRows: isOpen ? "1fr" : "0fr" }}
       {...props}
     >
-      {mode === "card" ? (
-        <div
-          className={`bg-white border border-gray-400 rounded-lg p-2 m-2 ${className}`.trim()}
-        >
-          <div className="p-3">{children}</div>
-        </div>
-      ) : (
-        <div className={`pt-0 pb-4 ${className}`.trim()}>{children}</div>
-      )}
-    </AccordionPrimitive.Content>
+      <div className="overflow-hidden">
+        <div className={innerClasses}>{children}</div>
+      </div>
+    </div>
   );
 }
 
 export { Accordion, AccordionContent, AccordionItem, AccordionTrigger };
+
+type AccordionSectionProps = {
+  title: string;
+  open: boolean;
+  onToggle: () => void;
+  children: React.ReactNode;
+  className?: string;
+};
+
+function AccordionSection({ title, open, onToggle, children, className }: AccordionSectionProps) {
+  return (
+    <section className={cn("rounded-lg border border-gray-200 dark:border-gray-700", className)}>
+      <button
+        type="button"
+        onClick={onToggle}
+        className="flex w-full items-center justify-between px-3 py-2 text-left"
+      >
+        <span className="text-sm font-semibold text-dark dark:text-light">{title}</span>
+        <Icon
+          type={open ? "expand_less" : "expand_more"}
+          className="size-5 text-gray-500 transition-transform duration-200"
+        />
+      </button>
+      <div className={cn("grid transition-all duration-200 ease-out", open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0")}>
+        <div className="overflow-hidden">
+          <div className="border-t border-gray-200 px-3 py-3 dark:border-gray-700">{children}</div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export { AccordionSection };

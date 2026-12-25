@@ -1,77 +1,82 @@
-import { forwardRef, useId } from "react";
-import * as CheckboxPrimitive from "@radix-ui/react-checkbox";
-import { CheckIcon } from "lucide-react";
+import React, { type InputHTMLAttributes } from "react";
 
-export type CheckboxProps = Omit<
-  React.ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root>,
-  "children"
-> & {
-  id?: string;
-  label?: React.ReactNode;
-  hint?: string;
-  error?: string;
-  disabled?: boolean;
-};
+export interface CheckboxProps extends Omit<
+  InputHTMLAttributes<HTMLInputElement>,
+  "onChange"
+> {
+  label?: string;
+  id: string;
+  onCheckedChange?: (checked: boolean) => void;
+  onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
+}
 
-const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(
-  ({ id: providedId, label, hint, error, disabled, ...props }, ref) => {
-    const fallbackId = useId();
-    const id = providedId || fallbackId;
+export const Checkbox = ({
+  label,
+  id,
+  className = "",
+  checked,
+  onCheckedChange,
+  onChange,
+  disabled,
+  ...props
+}: CheckboxProps) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (onChange) onChange(e);
+    if (onCheckedChange) onCheckedChange(e.target.checked);
+  };
 
-    const hintId = hint ? `${id}-hint` : undefined;
-    const errorId = error ? `${id}-error` : undefined;
-
-    return (
-      <div
-        className={`flex flex-col gap-2 ${disabled ? "cursor-not-allowed opacity-50" : ""}`.trim()}
+  return (
+    <div
+      className={`flex items-center ${className} ${disabled ? "opacity-50" : ""}`}
+    >
+      <input
+        id={id}
+        type="checkbox"
+        className="hidden peer"
+        checked={checked}
+        onChange={handleChange}
+        disabled={disabled}
+        {...props}
+      />
+      <label
+        htmlFor={id}
+        className={`flex items-center ${disabled ? "cursor-not-allowed" : "cursor-pointer"} group`}
       >
-        <div className="flex items-start gap-2">
-          <CheckboxPrimitive.Root
-            ref={ref}
-            id={id}
-            disabled={disabled}
-            aria-invalid={!!error}
-            aria-describedby={[hintId, errorId].filter(Boolean).join(" ")}
-            className={`
-              peer mt-0.5 size-3.5 shrink-0 rounded-sm border [border-color:rgba(102,102,102,0.30)] hover:cursor-pointer
-              focus-visible:outline-none focus:!ring-[2px] focus:!ring-green-200 focus:!ring-offset-2 focus-visible:!ring-[2px] focus-visible:!ring-green-200 focus-visible:!ring-offset-2
-              data-[state=checked]:bg-[#149184] data-[state=checked]:text-primary-foreground
-              aria-invalid:!ring-red-200 aria-invalid:border-destructive
-            `.trim().replace(/\s+/g, ' ')}
-            {...props}
-          >
-            <CheckboxPrimitive.Indicator
-              data-slot="checkbox-indicator"
-              className="flex items-center justify-center text-current transition-none"
+        <div
+          className={`
+          w-4 h-4 flex items-center justify-center mr-2 rounded-sm border
+          ${
+            checked
+              ? "border-green-200 bg-green-200 text-white"
+              : "border-gray-300 bg-white dark:bg-gray-800"
+          }
+          relative transition-all duration-200
+        `}
+        >
+          {checked && (
+            <svg
+              className="w-3 h-3 fill-current"
+              viewBox="0 0 20 20"
+              xmlns="http://www.w3.org/2000/svg"
             >
-              <CheckIcon className="size-3.5" />
-            </CheckboxPrimitive.Indicator>
-          </CheckboxPrimitive.Root>
-
-          <div className="grid gap-1.5 leading-none">
-            {label && (
-              <label
-                htmlFor={id}
-                className="text-sm font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-              >
-                {label}
-              </label>
-            )}
-            {hint && (
-              <p id={hintId} className="text-xs text-gray-200">
-                {hint}
-              </p>
-            )}
-            {error && (
-              <p id={errorId} className="text-xs text-destructive">
-                {error}
-              </p>
-            )}
-          </div>
+              <path
+                fillRule="evenodd"
+                d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                clipRule="evenodd"
+              />
+            </svg>
+          )}
         </div>
-      </div>
-    );
-  }
-);
-
-export { Checkbox };
+        {label && (
+          <span
+            className={`
+            text-dark dark:text-light text-sm transition-colors duration-200
+          `}
+          >
+            {label}
+          </span>
+        )}
+      </label>
+    </div>
+  );
+};

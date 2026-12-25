@@ -60,3 +60,22 @@ function TableSkeleton({
 }
 
 export { Skeleton, TableSkeleton };
+
+type ButtonSkeletonProps = React.HTMLAttributes<HTMLDivElement> & {
+  className?: string;
+};
+
+const ButtonSkeleton = ({
+  className,
+  ...props
+}: ButtonSkeletonProps) => {
+  return (
+    <div
+      data-slot="button-skeleton"
+      className={`bg-gray-100 h-10 w-10 rounded-full animate-pulse ${className}`.trim()}
+      {...props}
+    />
+  );
+};
+
+export { ButtonSkeleton };

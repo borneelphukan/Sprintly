@@ -65,6 +65,9 @@ export class CreateJobListingDto {
   @IsOptional()
   @IsDateString()
   posted_at?: string;
+
+  @IsOptional()
+  raw_payload?: unknown;
 }
 
 export class UpdateJobListingDto {
@@ -84,6 +87,7 @@ export class JobSearchQueryDto {
   @IsOptional() @IsString() location?: string;
   @IsOptional() @IsEnum(JobSourceDto) source?: JobSourceDto;
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(100) limit?: number;
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1) page?: number;
 }
 
 export enum PublicContractTypeDto {
@@ -100,5 +104,5 @@ export class PublicJobSearchDto {
   @IsOptional() @IsEnum(PublicContractTypeDto) contractType?: PublicContractTypeDto;
   @IsOptional() @IsString() @MaxLength(100) location?: string;
   @IsOptional() @IsString() @MaxLength(100) country?: string;
-  @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(25) limit?: number;
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(50) limit?: number;
 }

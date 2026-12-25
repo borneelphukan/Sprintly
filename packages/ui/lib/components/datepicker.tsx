@@ -1,10 +1,12 @@
 import * as React from "react";
 import { forwardRef } from "react";
 import { ChevronDownIcon } from "lucide-react";
+import { cn } from "../utils";
 import { Button } from "./button";
 import { Calendar } from "./calendar";
 import { Layout } from "./layout";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
+import { Label } from "./label";
 
 type DatePickerProps = Omit<
   React.ComponentPropsWithoutRef<"button">,
@@ -23,7 +25,7 @@ type DatePickerProps = Omit<
 const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(
   (
     {
-      className = "",
+      className,
       id,
       label,
       hideLabel,
@@ -34,27 +36,29 @@ const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(
       disablePast = false,
       ...props
     },
-    ref
+    ref,
   ) => {
     const [open, setOpen] = React.useState(false);
     const [date, setDate] = React.useState<Date | undefined>(undefined);
 
     return (
       <Layout
-        className={`flex flex-col gap-1.5 group/input ${props.disabled ? "cursor-not-allowed opacity-50" : ""}`.trim()}
+        className={cn(
+          "flex flex-col gap-1.5 group/input",
+          props.disabled && "cursor-not-allowed opacity-50",
+        )}
         data-disabled={props.disabled}
       >
-        <label
+        <Label
           htmlFor={id}
-          data-slot="label"
-          className={
+          className={cn(
             hideLabel
               ? "sr-only"
-              : "flex items-center gap-2 text-sm leading-none font-medium select-none text-gray-200 group-focus-within/input:text-gray-100"
-          }
+              : "text-neutral-gray font-medium text-sm group-focus-within/input:text-neutral-dark-gray",
+          )}
         >
           {label}
-        </label>
+        </Label>
 
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>
@@ -63,7 +67,11 @@ const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(
               id={id}
               ref={ref}
               name={id}
-              className={`w-48 justify-between font-normal ${error ? "border-red-200" : ""} ${className}`.trim()}
+              className={cn(
+                "w-48 justify-between font-normal",
+                error && "border-red-200",
+                className,
+              )}
               {...props}
             >
               {date ? date.toLocaleDateString() : "Select date"}
@@ -86,12 +94,12 @@ const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(
         </Popover>
 
         {hint && (
-          <span className="text-gray-200 font-normal text-xs">{hint}</span>
+          <span className="text-neutral-gray font-normal text-xs">{hint}</span>
         )}
         {error && <span className="text-red-400 text-xs">{error}</span>}
       </Layout>
     );
-  }
+  },
 );
 
 export { DatePicker };

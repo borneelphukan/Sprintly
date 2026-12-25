@@ -1,34 +1,36 @@
 "use client";
 
 import * as ToggleGroupPrimitive from "@radix-ui/react-toggle-group";
+import { type VariantProps } from "class-variance-authority";
 import * as React from "react";
 
-import { toggleVariants, type ToggleVariant, type ToggleSize } from "./toggle";
+import { cn } from "../utils";
+import { toggleVariants } from "./toggle";
 
-const ToggleGroupContext = React.createContext<{
-  variant?: ToggleVariant;
-  size?: ToggleSize;
-}>({
+const ToggleGroupContext = React.createContext<
+  VariantProps<typeof toggleVariants>
+>({
   size: "default",
   variant: "default",
 });
 
 function ToggleGroup({
-  className = "",
+  className,
   variant,
   size,
   children,
   ...props
-}: React.ComponentProps<typeof ToggleGroupPrimitive.Root> & {
-  variant?: ToggleVariant;
-  size?: ToggleSize;
-}) {
+}: React.ComponentProps<typeof ToggleGroupPrimitive.Root> &
+  VariantProps<typeof toggleVariants>) {
   return (
     <ToggleGroupPrimitive.Root
       data-slot="toggle-group"
       data-variant={variant}
       data-size={size}
-      className={`group/toggle-group flex w-fit items-center rounded-md data-[variant=outline]:shadow-xs ${className}`.trim()}
+      className={cn(
+        "group/toggle-group flex w-fit items-center rounded-[var(--radius-md)] data-[variant=outline]:shadow-xs",
+        className,
+      )}
       {...props}
     >
       <ToggleGroupContext.Provider value={{ variant, size }}>
@@ -40,10 +42,8 @@ function ToggleGroup({
 
 type ToggleGroupItemProps = React.ComponentPropsWithoutRef<
   typeof ToggleGroupPrimitive.Item
-> & {
-  variant?: ToggleVariant;
-  size?: ToggleSize;
-} & {
+> &
+  VariantProps<typeof toggleVariants> & {
     label?: string;
     description?: string;
     icon?: string;
@@ -54,8 +54,8 @@ const ToggleGroupItem = React.forwardRef<
   ToggleGroupItemProps
 >(
   (
-    { className = "", children, variant, size, label, description, icon, ...props },
-    ref
+    { className, children, variant, size, label, description, icon, ...props },
+    ref,
   ) => {
     const context = React.useContext(ToggleGroupContext);
 
@@ -66,27 +66,27 @@ const ToggleGroupItem = React.forwardRef<
           data-slot="toggle-group-item"
           data-variant={context.variant || variant}
           data-size={context.size || size}
-          className={`
-            flex flex-1 items-center gap-4 border border-gray-400 p-3 text-left transition-colors outline-none focus-visible:ring-1 focus-visible:ring-ring/50
-            data-[state=on]:bg-gray-50
-            data-[state=off]:bg-white
-            rounded-none first:rounded-l-md last:rounded-r-md
-            border-l-0 first:border-l
-            focus:z-10
-            ${className}
-          `.trim().replace(/\s+/g, ' ')}
+          className={cn(
+            "flex flex-1 items-center gap-4 border border-neutral-light-gray p-3 text-left transition-colors outline-none focus-visible:ring-1 focus-visible:ring-ring/50",
+            "data-[state=on]:bg-accent",
+            "data-[state=off]:bg-card",
+            "rounded-none first:rounded-l-md last:rounded-r-md",
+            "border-l-0 first:border-l",
+            "focus:z-10",
+            className,
+          )}
           {...props}
         >
           {icon && (
-            <div className="flex-shrink-0 rounded-md bg-gray-200 p-2">
-              <span className="material-symbols-outlined text-gray-100">
+            <div className="flex-shrink-0 rounded-[var(--radius-md)] bg-gray-200 p-2">
+              <span className="material-symbols-outlined text-foreground">
                 {icon}
               </span>
             </div>
           )}
           <div className="text-left">
-            <div className="text-base text-gray-100">{label}</div>
-            <div className="text-sm text-gray-200">{description}</div>
+            <div className="text-base text-card-foreground">{label}</div>
+            <div className="text-sm text-muted-foreground">{description}</div>
           </div>
         </ToggleGroupPrimitive.Item>
       );
@@ -98,20 +98,20 @@ const ToggleGroupItem = React.forwardRef<
         data-slot="toggle-group-item"
         data-variant={context.variant || variant}
         data-size={context.size || size}
-        className={`
-          ${toggleVariants({
+        className={cn(
+          toggleVariants({
             variant: context.variant || variant,
             size: context.size || size,
-          })}
-          min-w-0 flex-1 shrink-0 rounded-none shadow-none first:rounded-l-md last:rounded-r-md focus:z-10 focus-visible:z-10 data-[variant=outline]:border-l-0 data-[variant=outline]:first:border-l
-          ${className}
-        `.trim().replace(/\s+/g, ' ')}
+          }),
+          "min-w-0 flex-1 shrink-0 rounded-none shadow-none first:rounded-l-md last:rounded-r-md focus:z-10 focus-visible:z-10 data-[variant=outline]:border-l-0 data-[variant=outline]:first:border-l",
+          className,
+        )}
         {...props}
       >
         {children || label}
       </ToggleGroupPrimitive.Item>
     );
-  }
+  },
 );
 ToggleGroupItem.displayName = ToggleGroupPrimitive.Item.displayName;
 

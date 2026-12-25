@@ -4,7 +4,7 @@ function Card({ className = "", ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card"
-      className={`bg-white text-gray-100 flex flex-col gap-6 rounded-xl border border-gray-400 py-6 shadow-sm ${className}`.trim()}
+      className={`text-dark dark:text-light flex flex-col gap-6 rounded-xl border border-gray-400 dark:border-gray-600 py-6 shadow-sm ${className}`.trim()}
       {...props}
     />
   );
@@ -30,11 +30,14 @@ function CardTitle({ className = "", ...props }: React.ComponentProps<"div">) {
   );
 }
 
-function CardDescription({ className = "", ...props }: React.ComponentProps<"div">) {
+function CardDescription({
+  className = "",
+  ...props
+}: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-description"
-      className={`text-gray-200 text-sm ${className}`.trim()}
+      className={`text-gray-300 dark:text-gray-400 text-sm ${className}`.trim()}
       {...props}
     />
   );
@@ -50,7 +53,10 @@ function CardAction({ className = "", ...props }: React.ComponentProps<"div">) {
   );
 }
 
-function CardContent({ className = "", ...props }: React.ComponentProps<"div">) {
+function CardContent({
+  className = "",
+  ...props
+}: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-content"

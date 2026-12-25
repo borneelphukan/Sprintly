@@ -485,7 +485,7 @@ export function Table({
               placeholder={searchPlaceholder}
               value={search || ""}
               onChange={(e) => onSearchChange(e.target.value)}
-              icon={{ left: <Icon type="search" /> }}
+              icon={{ left: "search" }}
             />
           </div>
         </div>

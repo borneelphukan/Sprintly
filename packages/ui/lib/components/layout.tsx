@@ -1,41 +1,35 @@
+import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "../utils";
 import React, { forwardRef } from "react";
 
-type LayoutVariant = "vertical" | "horizontal";
-type LayoutSize = "lg" | "md";
+const layoutVariants = cva("flex self-stretch", {
+  variants: {
+    variant: {
+      vertical: "flex-col",
+      horizontal: "flex-row",
+    },
+    size: {
+      lg: "gap-5",
+      md: "gap-3",
+    },
+  },
+  defaultVariants: {
+    variant: "vertical",
+    size: "md",
+  },
+});
 
-function layoutVariants({
-  variant = "vertical",
-  size = "md",
-  className = "",
-}: {
-  variant?: LayoutVariant;
-  size?: LayoutSize;
-  className?: string;
-} = {}) {
-  return `
-    flex self-stretch
-    ${variant === "vertical" ? "flex-col" : ""}
-    ${variant === "horizontal" ? "flex-row" : ""}
-    ${size === "lg" ? "gap-5" : ""}
-    ${size === "md" ? "gap-3" : ""}
-    ${className}
-  `.trim().replace(/\s+/g, ' ');
-}
-
-type LayoutProps = React.ComponentPropsWithoutRef<"div"> & {
-  variant?: LayoutVariant;
-  size?: LayoutSize;
-};
+type LayoutProps = React.ComponentPropsWithoutRef<"div"> &
+  VariantProps<typeof layoutVariants>;
 
 const Layout = forwardRef<HTMLDivElement, LayoutProps>(
-  ({ className, variant, size, ...props }, ref) => (
+  ({ className, variant, ...props }, ref) => (
     <div
       ref={ref}
-      className={layoutVariants({ variant, size, className })}
+      className={cn(layoutVariants({ variant, className }))}
       {...props}
     />
-  )
+  ),
 );
 
 export { Layout };
-export type { LayoutVariant, LayoutSize };

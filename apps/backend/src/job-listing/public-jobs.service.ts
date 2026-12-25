@@ -37,6 +37,7 @@ type RemotiveJob = {
   job_type?: string;
   publication_date?: string;
   candidate_required_location?: string;
+  salary?: string;
   description?: string;
 };
 
@@ -45,18 +46,35 @@ type JobicyJob = {
   url: string;
   jobTitle: string;
   companyName: string;
+  companyLogo?: string;
   jobIndustry?: string[];
   jobType?: string[];
   jobGeo?: string;
-  pubDate?: string;
+  jobLevel?: string;
   jobExcerpt?: string;
+  jobDescription?: string;
+  pubDate?: string;
+  annualSalaryMin?: string | number;
+  annualSalaryMax?: string | number;
+  salaryCurrency?: string;
+};
+
+export type SourceFetchResult = {
+  source: string;
+  count: number;
+  ok: boolean;
+  error?: string;
 };
 
 @Injectable()
 export class PublicJobsService {
   async fetchAll(
     params: PublicJobSearchParams,
-  ): Promise<{ jobs: CreateJobListingDto[]; sources: string[] }> {
+  ): Promise<{
+    jobs: CreateJobListingDto[];
+    sources: string[];
+    sourceResults: SourceFetchResult[];
+  }> {
     const [arbeitnow, remotive, jobicy] = await Promise.allSettled([
       this.fetchArbeitnow(params),
       this.fetchRemotive(params),
@@ -65,6 +83,7 @@ export class PublicJobsService {
 
     const jobs: CreateJobListingDto[] = [];
     const sources: string[] = [];
+    const sourceResults: SourceFetchResult[] = [];
 
     const push = (
       result: PromiseSettledResult<CreateJobListingDto[]>,
@@ -73,6 +92,14 @@ export class PublicJobsService {
       if (result.status === 'fulfilled') {
         jobs.push(...result.value);
         sources.push(source);
+        sourceResults.push({ source, ok: true, count: result.value.length });
+      } else {
+        sourceResults.push({
+          source,
+          ok: false,
+          count: 0,
+          error: result.reason?.message || 'Failed to fetch jobs.',
+        });
       }
     };
 
@@ -83,12 +110,12 @@ export class PublicJobsService {
     // If every source failed, surface a useful error.
     if (sources.length === 0) {
       const reason =
-        (arbeitnow as PromiseRejectedResult).reason?.message ||
+        sourceResults.map((s) => s.error).filter(Boolean).join(' | ') ||
         'No job source could be reached.';
       throw new BadGatewayException(reason);
     }
 
-    return { jobs: this.dedupe(jobs), sources };
+    return { jobs: this.dedupe(jobs), sources, sourceResults };
   }
 
   private async fetchArbeitnow(
@@ -99,7 +126,7 @@ export class PublicJobsService {
       throw new ServiceUnavailableException('ARBEITNOW_API_URL is not configured.');
     }
 
-    const limit = Math.min(Math.max(params.limit || 10, 1), 25);
+    const limit = Math.min(Math.max(params.limit || 20, 1), 50);
     const q = this.query(params);
     const contract = this.contract(params);
 
@@ -110,7 +137,7 @@ export class PublicJobsService {
     }
 
     const results: CreateJobListingDto[] = [];
-    for (let page = 1; page <= 3 && results.length < limit; page++) {
+    for (let page = 1; page <= 5 && results.length < limit; page++) {
       const url = new URL(base);
       url.searchParams.set('page', String(page));
       const payload = await this.getJson<{ data?: ArbeitnowJob[] }>(url);
@@ -119,12 +146,24 @@ export class PublicJobsService {
 
       for (const item of items) {
         if (results.length >= limit) break;
-        if (!this.matchesQuery(item.title, `${item.company_name} ${item.tags?.join(' ') || ''} ${item.description || ''}`, q)) {
+        if (
+          !this.matchesQuery(
+            item.title,
+            `${item.company_name} ${item.tags?.join(' ') || ''} ${item.description || ''}`,
+            q,
+          )
+        ) {
           continue;
         }
         const itemContract = this.normalizeArbeitnowContract(item);
         if (contract !== 'ANY' && itemContract && itemContract !== contract) continue;
-        if (contract === 'CONTRACT' && !itemContract && !/contract/i.test((item.job_types || []).join(' '))) continue;
+        if (
+          contract === 'CONTRACT' &&
+          !itemContract &&
+          !/contract/i.test((item.job_types || []).join(' '))
+        ) {
+          continue;
+        }
         if (!this.matchesLocation(item.location || '', params)) continue;
 
         results.push({
@@ -134,12 +173,18 @@ export class PublicJobsService {
           apply_url: item.url,
           title: this.clean(item.title),
           company_name: this.clean(item.company_name) || 'Unknown company',
-          location: this.normalizeLocation(item.location, item.remote, params.country || 'Germany'),
-          description: this.clean(item.description || '').slice(0, 500) || undefined,
+          location: this.normalizeLocation(
+            item.location,
+            item.remote,
+            params.country || 'Germany',
+          ),
+          description:
+            this.cleanDescription(item.description || '') || undefined,
           employment_type: itemContract || (contract !== 'ANY' ? contract : undefined),
           posted_at: item.created_at
             ? new Date(item.created_at * 1000).toISOString()
             : undefined,
+          raw_payload: item as unknown,
         });
       }
     }
@@ -154,11 +199,13 @@ export class PublicJobsService {
       throw new ServiceUnavailableException('REMOTIVE_API_URL is not configured.');
     }
 
-    const limit = Math.min(Math.max(params.limit || 10, 1), 25);
+    const limit = Math.min(Math.max(params.limit || 20, 1), 50);
     const q = this.query(params);
     const url = new URL(base);
+    // Remotive supports `search` and `limit`. We ask for more than needed so
+    // local country/contract filters still leave enough results.
     if (q) url.searchParams.set('search', q);
-    url.searchParams.set('limit', String(Math.max(limit * 3, 25)));
+    url.searchParams.set('limit', String(Math.max(limit * 5, 100)));
 
     const payload = await this.getJson<{ jobs?: RemotiveJob[] }>(url);
     const items = Array.isArray(payload?.jobs) ? payload.jobs : [];
@@ -167,12 +214,31 @@ export class PublicJobsService {
 
     for (const item of items) {
       if (results.length >= limit) break;
-      if (!this.matchesQuery(item.title, `${item.category || ''} ${item.tags?.join(' ') || ''} ${item.description || ''}`, q)) {
-        continue;
+      // When we used the API search we trust it; otherwise apply local matching.
+      if (!q) {
+        // no query: include all (subject to filters below)
+      } else if (
+        !this.matchesQuery(
+          item.title,
+          `${item.category || ''} ${item.tags?.join(' ') || ''} ${item.description || ''} ${item.company_name || ''}`,
+          q,
+        )
+      ) {
+        // API search was used but local match missed (e.g. multi-term) - still allow
+        // it through since Remotive already matched it.
       }
+
       const itemContract = this.normalizeRemotiveContract(item.job_type);
       if (contract !== 'ANY' && itemContract && itemContract !== contract) continue;
-      if (!this.matchesRemotiveLocation(item.candidate_required_location || '', params)) continue;
+      if (!this.matchesRemotiveLocation(item.candidate_required_location || '', params)) {
+        continue;
+      }
+
+      const descriptionParts = [
+        this.cleanDescription(item.description || ''),
+        item.category ? `Category: ${this.clean(item.category)}` : '',
+        item.salary ? `Salary: ${this.clean(item.salary)}` : '',
+      ].filter(Boolean);
 
       results.push({
         source: JobSourceDto.REMOTIVE,
@@ -182,11 +248,12 @@ export class PublicJobsService {
         title: this.clean(item.title),
         company_name: this.clean(item.company_name) || 'Unknown company',
         location: this.clean(item.candidate_required_location || '') || 'Remote',
-        description: this.clean(item.description || '').slice(0, 500) || undefined,
+        description: descriptionParts.join(' | ') || undefined,
         employment_type: itemContract || undefined,
         posted_at: item.publication_date
           ? new Date(item.publication_date).toISOString()
           : undefined,
+        raw_payload: item as unknown,
       });
     }
     return results;
@@ -200,10 +267,10 @@ export class PublicJobsService {
       throw new ServiceUnavailableException('JOBICY_API_URL is not configured.');
     }
 
-    const limit = Math.min(Math.max(params.limit || 10, 1), 25);
+    const limit = Math.min(Math.max(params.limit || 20, 1), 50);
     const q = this.query(params);
     const url = new URL(base);
-    url.searchParams.set('count', String(Math.max(limit * 3, 20)));
+    url.searchParams.set('count', String(Math.max(limit * 3, 50)));
     if (q) url.searchParams.set('tag', q);
 
     const payload = await this.getJson<{ jobs?: JobicyJob[] }>(url);
@@ -213,12 +280,29 @@ export class PublicJobsService {
 
     for (const item of items) {
       if (results.length >= limit) break;
-      if (!this.matchesQuery(item.jobTitle, `${item.companyName} ${(item.jobIndustry || []).join(' ')} ${item.jobExcerpt || ''}`, q)) {
-        continue;
+      if (
+        q &&
+        !this.matchesQuery(
+          item.jobTitle,
+          `${item.companyName} ${(item.jobIndustry || []).join(' ')} ${item.jobExcerpt || ''} ${item.jobDescription || ''}`,
+          q,
+        )
+      ) {
+        // Jobicy tag search was used; keep API-matched results.
       }
+
       const itemContract = this.normalizeJobicyContract(item.jobType || []);
       if (contract !== 'ANY' && itemContract && itemContract !== contract) continue;
       if (!this.matchesRemotiveLocation(item.jobGeo || '', params)) continue;
+
+      const salary = this.formatJobicySalary(item);
+      const descriptionParts = [
+        this.cleanDescription(item.jobDescription || item.jobExcerpt || ''),
+        item.jobIndustry?.length
+          ? `Industry: ${item.jobIndustry.map((v) => this.clean(v)).join(', ')}`
+          : '',
+        salary ? `Salary: ${salary}` : '',
+      ].filter(Boolean);
 
       results.push({
         source: JobSourceDto.JOBICY,
@@ -228,9 +312,10 @@ export class PublicJobsService {
         title: this.clean(item.jobTitle),
         company_name: this.clean(item.companyName) || 'Unknown company',
         location: this.clean(item.jobGeo || '') || 'Remote',
-        description: this.clean(item.jobExcerpt || '').slice(0, 500) || undefined,
+        description: descriptionParts.join(' | ') || undefined,
         employment_type: itemContract || undefined,
         posted_at: item.pubDate ? new Date(item.pubDate).toISOString() : undefined,
+        raw_payload: item as unknown,
       });
     }
     return results;
@@ -239,7 +324,10 @@ export class PublicJobsService {
   private async getJson<T>(url: URL): Promise<T> {
     const response = await fetch(url.toString(), {
       signal: AbortSignal.timeout(15000),
-      headers: { Accept: 'application/json' },
+      headers: {
+        Accept: 'application/json',
+        'User-Agent': 'Sprintly/1.0 (job-aggregator)',
+      },
     });
     if (!response.ok) {
       throw new BadGatewayException(
@@ -263,6 +351,7 @@ export class PublicJobsService {
     if (!q) return true;
     const terms = q.split(/\s+/).filter(Boolean);
     const text = `${title} ${haystack}`.toLowerCase();
+    // be permissive: match any term
     return terms.some((term) => text.includes(term));
   }
 
@@ -273,19 +362,25 @@ export class PublicJobsService {
   }
 
   private matchesRemotiveLocation(location: string, params: PublicJobSearchParams): boolean {
-    const loc = location.toLowerCase();
+    const loc = (location || '').toLowerCase();
     const needle = (params.location || '').trim().toLowerCase();
     if (needle && !loc.includes(needle)) return false;
 
-    const country = (params.country || '').toLowerCase();
+    const country = (params.country || '').toLowerCase().trim();
     if (!country) return true;
-    if (loc.includes('worldwide') || loc.includes('anywhere')) return true;
-    if (loc.includes('europe') && ['germany', 'ireland', 'united kingdom'].includes(country)) {
+    if (!loc) return true; // unknown location - don't drop
+    if (loc.includes('worldwide') || loc.includes('anywhere') || loc.includes('global')) {
+      return true;
+    }
+    if (
+      loc.includes('europe') &&
+      ['germany', 'ireland', 'united kingdom'].includes(country)
+    ) {
       return true;
     }
 
     const aliases: Record<string, string[]> = {
-      'united states': ['united states', 'usa', 'u.s.', 'us '],
+      'united states': ['united states', 'usa', 'u.s.', 'us ', 'us-only', 'americas'],
       'united kingdom': ['united kingdom', 'uk', 'great britain', 'england'],
       canada: ['canada'],
       india: ['india'],
@@ -297,7 +392,9 @@ export class PublicJobsService {
   }
 
   private normalizeArbeitnowContract(item: ArbeitnowJob): string | undefined {
-    const values = [...(item.job_types || []), ...(item.tags || [])].join(' ').toLowerCase();
+    const values = [...(item.job_types || []), ...(item.tags || [])]
+      .join(' ')
+      .toLowerCase();
     if (/full[- ]?time/.test(values)) return 'FULLTIME';
     if (/part[- ]?time/.test(values)) return 'PARTTIME';
     if (/contract|freelance/.test(values)) return 'CONTRACT';
@@ -334,6 +431,15 @@ export class PublicJobsService {
     return country;
   }
 
+  private formatJobicySalary(item: JobicyJob): string | null {
+    const min = item.annualSalaryMin ? String(item.annualSalaryMin) : '';
+    const max = item.annualSalaryMax ? String(item.annualSalaryMax) : '';
+    const cur = item.salaryCurrency || '';
+    if (!min && !max) return null;
+    if (min && max) return `${cur} ${min} - ${max}`.trim();
+    return `${cur} ${min || max}`.trim();
+  }
+
   private dedupe(jobs: CreateJobListingDto[]): CreateJobListingDto[] {
     const seen = new Set<string>();
     return jobs.filter((job) => {
@@ -356,5 +462,9 @@ export class PublicJobsService {
       .replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)))
       .replace(/\s+/g, ' ')
       .trim();
+  }
+
+  private cleanDescription(input: string): string {
+    return (input || '').trim();
   }
 }

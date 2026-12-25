@@ -4,20 +4,16 @@ import {
   type DropzoneOptions,
   type FileRejection,
 } from "react-dropzone";
-
-import { Icon } from './icon';
-import Button from "./button";
+import { cn } from "../utils";
+import { Icon } from "./icon";
+import { Button } from "./button";
 
 interface UploadProps extends Omit<DropzoneOptions, "onDrop"> {
-  label?: string;
   value?: File[];
   onValueChange?: (files: File[]) => void;
   className?: string;
   maxSizeInMB?: number;
   showList?: boolean;
-  error?: string;
-  hint?: string;
-  required?: boolean;
 }
 
 const formatFileSize = (bytes: number): string => {
@@ -31,21 +27,17 @@ const formatFileSize = (bytes: number): string => {
 const Upload = React.forwardRef<HTMLDivElement, UploadProps>(
   (
     {
-      label,
       value = [],
       onValueChange,
-      className = "",
+      className,
       maxSizeInMB = 5,
       showList = true,
       maxSize = maxSizeInMB * 1024 * 1024,
       accept,
       multiple = false,
-      error,
-      hint,
-      required,
       ...props
     },
-    ref
+    ref,
   ) => {
     const onDrop = React.useCallback(
       (acceptedFiles: File[], fileRejections: FileRejection[]) => {
@@ -58,7 +50,7 @@ const Upload = React.forwardRef<HTMLDivElement, UploadProps>(
           : acceptedFiles;
         onValueChange?.(newFiles);
       },
-      [multiple, onValueChange, value]
+      [multiple, onValueChange, value],
     );
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
@@ -70,90 +62,79 @@ const Upload = React.forwardRef<HTMLDivElement, UploadProps>(
     });
 
     const removeFile = (indexToRemove: number) => {
-      const newFiles = value.filter((_: File, index: number) => index !== indexToRemove);
+      const newFiles = value.filter((_, index) => index !== indexToRemove);
       onValueChange?.(newFiles);
     };
 
     const acceptString = accept
       ? Object.values(accept)
-        .flat()
-        .map((ext: string) => ext.replace(".", "").toUpperCase())
-        .join(", ")
+          .flat()
+          .map((ext) => ext.replace(".", "").toUpperCase())
+          .join(", ")
       : "";
 
     return (
-      <div ref={ref} className={`flex flex-col gap-1.5 ${className}`}>
-        {label && (
-          <span className="text-gray-100 font-medium text-sm">
-            {label}
-            {required && <span className="text-red-500 ml-1">*</span>}
-          </span>
-        )}
+      <div ref={ref} className={cn("flex flex-col gap-4", className)}>
         <div
           {...getRootProps()}
-          className={`
-            border-2 border-dashed rounded-xl p-8 text-center transition-all cursor-pointer
-            flex flex-col items-center justify-center gap-2
-            ${isDragActive
-              ? "border-blue-500 bg-blue-500/5"
-              : error
-                ? "border-red-400 bg-red-400/5 hover:border-red-500"
-                : "border-gray-400 hover:border-blue-500 hover:bg-gray-50/5"}
-          `.trim()}
+          className={cn(
+            "border-dashed border-[oklch(var(--neutral-dark-gray)_/_30%)] hover:border-[oklch(var(--neutral-dark-gray)_/_50%)] cursor-pointer rounded-[var(--radius-lg)] border p-8 text-center transition-colors",
+            isDragActive && "border-brand-green bg-brand-green/5",
+            "flex flex-col items-center justify-center gap-2",
+          )}
         >
           <input {...getInputProps()} />
-          <Icon type="cloud_upload" className={`text-[48px] transition-colors ${isDragActive || !error ? "text-blue-500" : "text-red-400"}`} />
-          <div className="text-gray-100">
-            <span className="font-semibold text-blue-500 text-lg">Select File</span>
-            <span className="mx-1 text-gray-200">or Drag and Drop</span>
+          <div className="text-neutral-dark-gray/40 mb-2">
+            <Icon
+              type="description"
+              size="lg"
+              className="!text-5xl text-neutral-300"
+            />
           </div>
-          <div className="text-gray-100 text-sm">
-            Max. {maxSizeInMB} MB
+          <div className="text-dark dark:text-light">
+            <span className="font-semibold text-dark dark:text-light">
+              Select File
+            </span>{" "}
+            or Drag and Drop
+          </div>
+          <div className="text-dark dark:text-light text-sm">
+            Files | max. {maxSizeInMB} MB
           </div>
         </div>
-
         {acceptString && (
-          <div className="text-gray-100 text-xs mt-1 font-medium">
-            Supported: {acceptString}
-          </div>
-        )}
-
-        {(hint || error) && (
-          <div className="flex flex-col gap-0.5 mt-0.5">
-            {error && <span className="text-red-400 text-xs">{error}</span>}
-            {hint && <span className="text-gray-100 text-xs">{hint}</span>}
+          <div className="text-dark dark:text-light text-xs mt-1">
+            Supported File Formats: {acceptString}
           </div>
         )}
 
         {showList && value.length > 0 && (
-          <div className="flex flex-col gap-2 mt-4">
-            {value.map((file: File, index: number) => (
+          <div className="flex flex-col gap-2">
+            {value.map((file, index) => (
               <div
                 key={`${file.name}-${index}`}
-                className="bg-white/5 border border-gray-400/30 flex items-center justify-between rounded-xl p-3 hover:border-blue-500/50 transition-colors"
+                className="bg-gray-500 border-gray-400 flex items-center justify-between rounded-sm border p-3"
               >
                 <div className="flex items-center gap-3 overflow-hidden">
-                  <div className="bg-blue-500/10 text-blue-500 flex size-10 shrink-0 items-center justify-center rounded-lg">
-                    <Icon type="description" className="text-[20px]" />
+                  <div className="flex size-10 shrink-0 items-center justify-center text-dark dark:text-light">
+                    <Icon type="description" />
                   </div>
                   <div className="flex min-w-0 flex-col">
-                    <span className="truncate text-sm font-medium text-gray-100">
+                    <span className="truncate text-sm font-medium text-dark dark:text-light">
                       {file.name}
                     </span>
-                    <span className="text-gray-100 text-xs">
+                    <span className="text-dark dark:text-light text-xs">
                       {formatFileSize(file.size)}
                     </span>
                   </div>
                 </div>
                 <Button
-                  variant="ghost"
+                  variant="destructive"
                   size="icon"
-                  type="button"
+                  icon={{ left: "delete" }}
                   onClick={(e) => {
                     e.stopPropagation();
                     removeFile(index);
                   }}
-                  icon={{ left: <Icon type="delete" className="text-gray-100 hover:text-red-200" /> }}
                 />
               </div>
             ))}
@@ -161,9 +142,9 @@ const Upload = React.forwardRef<HTMLDivElement, UploadProps>(
         )}
       </div>
     );
-  }
+  },
 );
 
 Upload.displayName = "Upload";
 
-export { Upload };
+export { Upload, type UploadProps };

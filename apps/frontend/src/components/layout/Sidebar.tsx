@@ -1,6 +1,5 @@
 import React from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { useRouter } from "next/router";
 import { Icon, IconType } from "@sprintly/ui";
 
@@ -49,8 +48,8 @@ const Sidebar = ({
       }`}
     >
       <div className="h-16 px-5 flex items-center border-b border-gray-400">
-        <Link href="/" className="flex items-center">
-          <Image src="/images/logo.png" alt="Sprintly" width={120} height={32} className="h-8 w-auto" priority />
+        <Link href="/" className="text-lg font-semibold tracking-tight text-gray-900">
+          Sprintly
         </Link>
       </div>
 

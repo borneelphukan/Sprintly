@@ -1,55 +1,51 @@
+import { cva, type VariantProps } from "class-variance-authority";
 import type { MaterialSymbol } from "material-symbols";
 import { forwardRef } from "react";
+import { cn } from "../utils";
 
 export type IconType = MaterialSymbol;
-export type IconColor = 'primary' | 'secondary' | 'default';
-export type IconSize = 'lg' | 'md' | 'base' | 'sm' | 'xs';
 
-export interface IconProps extends React.ComponentPropsWithoutRef<"i"> {
-  type: IconType;
-  color?: IconColor;
-  size?: IconSize;
-}
+const iconVariants = cva("material-symbols-outlined leading-none", {
+  variants: {
+    color: {
+      primary: "text-brand-green",
+      secondary: "text-brand-tech-green",
+    },
+    size: {
+      lg: "text-xl!",
+      md: "text-lg!",
+      base: "text-base!",
+      sm: "text-sm!",
+      xs: "text-xs!",
+    },
+  },
+  defaultVariants: {
+    size: "md",
+  },
+});
+
+type IconProps = Omit<React.ComponentPropsWithoutRef<"i">, "color"> &
+  Omit<VariantProps<typeof iconVariants>, "color" | "size"> & {
+    type?: IconType | any;
+    color?: VariantProps<typeof iconVariants>["color"] | (string & {});
+    size?: VariantProps<typeof iconVariants>["size"] | number;
+  };
 
 const Icon = forwardRef<HTMLElement, IconProps>(
-  ({ type, color = 'default', size = 'md', className = "", ...props }, ref) => {
-
-    const colorClasses: Record<IconColor, string> = {
-      primary: "text-green-100",
-      secondary: "text-green-200",
-      default: "",
-    };
-
-    const sizeClasses: Record<IconSize, string> = {
-      lg: "text-xl",
-      md: "text-lg",
-      base: "text-base",
-      sm: "text-sm",
-      xs: "text-xs",
-    };
-
-    const baseClasses = "material-symbols-outlined leading-none";
-
-    const combinedClassName = `
-      ${baseClasses}
-      ${colorClasses[color]}
-      ${sizeClasses[size]}
-      ${props.onClick ? "cursor-pointer" : ""}
-      ${className}
-    `.trim().replace(/\s+/g, ' ');
-
+  ({ type, color, size, className, ...props }, ref) => {
     return (
       <i
         ref={ref}
-        className={combinedClassName}
+        className={cn(
+          iconVariants({ color: color as any, size: size as any, className }),
+          props.onClick && "cursor-pointer",
+        )}
         {...props}
       >
         {type}
       </i>
     );
-  }
+  },
 );
-
-Icon.displayName = "Icon";
 
 export { Icon };

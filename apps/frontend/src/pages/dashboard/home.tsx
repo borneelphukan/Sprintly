@@ -4,6 +4,7 @@ import axiosInstance from "@/utils/axiosInstance";
 import { useAuth } from "@/context/AuthContext";
 import Link from "next/link";
 import { Button, Icon, Input, Select } from "@sprintly/ui";
+import { formatJobDescriptionHtml, stripHtml } from "@/utils/formatJobDescription";
 
 type Application = {
   id: number;
@@ -22,6 +23,20 @@ type Job = {
   posted_at?: string | null;
   source_url: string;
   apply_url?: string | null;
+};
+
+type ResolvedJobDetails = {
+  id: number;
+  source: string;
+  source_url: string;
+  resolved_url: string;
+  title: string;
+  company_name: string;
+  location?: string | null;
+  employment_type?: string | null;
+  description?: string | null;
+  apply_url?: string | null;
+  posted_at?: string | null;
 };
 
 const statusStyles: Record<string, string> = {
@@ -67,8 +82,15 @@ const formatPostedAt = (date?: string | null) => {
   if (!date) return null;
   const posted = new Date(date);
   if (Number.isNaN(posted.getTime())) return null;
-  const days = Math.floor((Date.now() - posted.getTime()) / 86_400_000);
-  if (days <= 0) return "Today";
+  const diffMs = Date.now() - posted.getTime();
+  const minutes = Math.floor(diffMs / 60_000);
+  const hours = Math.floor(diffMs / 3_600_000);
+  const days = Math.floor(diffMs / 86_400_000);
+
+  if (diffMs < 0) return "Just now";
+  if (minutes < 1) return "Just now";
+  if (minutes < 60) return `${minutes} minute${minutes === 1 ? "" : "s"} ago`;
+  if (hours < 24) return `${hours} hour${hours === 1 ? "" : "s"} ago`;
   if (days === 1) return "1 day ago";
   if (days < 30) return `${days} days ago`;
   return posted.toLocaleDateString("en-US", {
@@ -87,6 +109,50 @@ const DashboardHome = () => {
   const [jobsLoading, setJobsLoading] = useState(true);
   const [fetchingJobs, setFetchingJobs] = useState(false);
   const [jobsError, setJobsError] = useState<string | null>(null);
+  const [sourceResults, setSourceResults] = useState<
+    { source: string; count: number; ok: boolean; error?: string }[]
+  >([]);
+
+  const JOBS_PER_PAGE = 10;
+  const [jobsPage, setJobsPage] = useState(1);
+  const [selectedJob, setSelectedJob] = useState<Job | null>(null);
+  const [resolvedJob, setResolvedJob] = useState<ResolvedJobDetails | null>(null);
+  const [resolvingJob, setResolvingJob] = useState(false);
+  const [resolveError, setResolveError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!selectedJob) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedJob(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selectedJob]);
+
+  useEffect(() => {
+    const loadDetails = async () => {
+      if (!selectedJob) {
+        setResolvedJob(null);
+        setResolveError(null);
+        return;
+      }
+      setResolvingJob(true);
+      setResolveError(null);
+      setResolvedJob(null);
+      try {
+        const res = await axiosInstance.get(`/jobs/${selectedJob.id}/details`);
+        setResolvedJob(res.data || null);
+      } catch (error) {
+        const message =
+          (error as { response?: { data?: { message?: string } } })?.response
+            ?.data?.message;
+        setResolveError(message || "Could not load the full job page details.");
+      } finally {
+        setResolvingJob(false);
+      }
+    };
+    loadDetails();
+  }, [selectedJob]);
   const [field, setField] = useState("");
   const [position, setPosition] = useState("");
   const [contractType, setContractType] = useState("ANY");
@@ -101,13 +167,14 @@ const DashboardHome = () => {
         const [meRes, appsRes, jobsRes] = await Promise.all([
           axiosInstance.get(`/candidates/me`),
           axiosInstance.get(`/applications`),
-          axiosInstance.get(`/jobs`, { params: { limit: 15 } }),
+          axiosInstance.get(`/jobs`, { params: { limit: 30 } }),
         ]);
         if (meRes.data?.first_name) setFirstName(meRes.data.first_name);
         setHasCv(!!meRes.data?.cv);
         setHasCl(!!meRes.data?.cover_letter);
         setApps((appsRes.data || []).slice(0, 5));
         setJobs(jobsRes.data || []);
+        setJobsPage(1);
         if (meRes.data?.country && COUNTRIES.includes(meRes.data.country)) {
           setCountry(meRes.data.country);
         }
@@ -131,9 +198,11 @@ const DashboardHome = () => {
         contractType,
         location: location.trim() || undefined,
         country: country || undefined,
-        limit: 10,
+        limit: 20,
       });
       setJobs(res.data?.jobs || []);
+      setSourceResults(res.data?.sourceResults || []);
+      setJobsPage(1);
     } catch (error) {
       const message =
         (error as { response?: { data?: { message?: string } } })?.response
@@ -155,6 +224,10 @@ const DashboardHome = () => {
 
   const ready = hasCv && hasCl;
   const stepsDone = [hasCv, hasCl].filter(Boolean).length;
+
+  const totalJobPages = Math.max(1, Math.ceil(jobs.length / JOBS_PER_PAGE));
+  const safeJobsPage = Math.min(jobsPage, totalJobPages);
+  const pagedJobs = jobs.slice((safeJobsPage - 1) * JOBS_PER_PAGE, safeJobsPage * JOBS_PER_PAGE);
 
   return (
     <DefaultLayout>
@@ -306,7 +379,7 @@ const DashboardHome = () => {
                     className="px-6 py-4 flex items-center justify-between gap-4 hover:bg-gray-50 transition-colors"
                   >
                     <div className="flex items-center gap-4 min-w-0">
-                      <div className="w-10 h-10 rounded-xl bg-brand-soft flex items-center justify-center text-brand font-semibold text-sm flex-shrink-0">
+                      <div className="w-10 h-10 rounded-xl bg-brand-soft flex items-center justify-center text-brand font-semibold text-sm shrink-0">
                         {(a.job_listing?.company_name || "C").charAt(0)}
                       </div>
                       <div className="min-w-0">
@@ -403,11 +476,29 @@ const DashboardHome = () => {
                   {jobsError}
                 </div>
               )}
+              {sourceResults.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {sourceResults.map((sr) => (
+                    <span
+                      key={sr.source}
+                      className={`inline-flex items-center gap-1.5 text-xs font-medium rounded-full px-3 py-1 ${
+                        sr.ok
+                          ? "bg-green-50 text-green-700 border border-green-200"
+                          : "bg-red-50 text-red-700 border border-red-200"
+                      }`}
+                      title={sr.error || undefined}
+                    >
+                      <span className={`w-1.5 h-1.5 rounded-full ${sr.ok ? "bg-green-500" : "bg-red-400"}`} />
+                      {sr.source.charAt(0) + sr.source.slice(1).toLowerCase()}: {sr.ok ? `${sr.count} jobs` : "unavailable"}
+                    </span>
+                  ))}
+                </div>
+              )}
               <div className="flex justify-end">
                 <Button
                   type="submit"
                   label={fetchingJobs ? "Fetching jobs..." : "Fetch jobs"}
-                  disabled={fetchingJobs || (!field.trim() && !position.trim())}
+                  disabled={fetchingJobs}
                 />
               </div>
             </form>
@@ -425,29 +516,35 @@ const DashboardHome = () => {
                   No job postings yet
                 </p>
                 <p className="text-sm text-dark mt-1 max-w-sm mx-auto">
-                  Enter your job field, contract type and position above to
-                  fetch active postings.
+                  Choose your filters above and fetch active postings from
+                  Arbeitnow, Remotive, and Jobicy.
                 </p>
               </div>
             ) : (
               <div className="divide-y divide-gray-400/40">
-                {jobs.map((job) => {
+                {pagedJobs.map((job) => {
                   const posted = formatPostedAt(job.posted_at);
                   const href = job.apply_url || job.source_url;
                   return (
                     <div
                       key={job.id}
-                      className="px-6 py-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4 hover:bg-gray-50 transition-colors"
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => setSelectedJob(job)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setSelectedJob(job);
+                        }
+                      }}
+                      className="px-6 py-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4 hover:bg-gray-50 transition-colors cursor-pointer"
                     >
                       <div className="min-w-0 space-y-1">
-                        <a
-                          href={href}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="font-semibold text-gray-900 hover:text-brand"
-                        >
-                          {job.title}
-                        </a>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="font-semibold text-gray-900 hover:text-brand">
+                            {job.title}
+                          </p>
+                        </div>
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-dark">
                           <span>{job.company_name}</span>
                           {job.location && (
@@ -466,7 +563,7 @@ const DashboardHome = () => {
                         )}
                         {job.description && (
                           <p className="text-sm text-dark line-clamp-2 pt-1">
-                            {job.description}
+                            {stripHtml(job.description)}
                           </p>
                         )}
                       </div>
@@ -474,6 +571,7 @@ const DashboardHome = () => {
                         href={href}
                         target="_blank"
                         rel="noreferrer"
+                        onClick={(e) => e.stopPropagation()}
                         className="inline-flex items-center gap-1 text-sm font-medium text-brand hover:text-brand-dark whitespace-nowrap self-start"
                       >
                         View on {job.source.charAt(0) + job.source.slice(1).toLowerCase()}
@@ -484,9 +582,140 @@ const DashboardHome = () => {
                 })}
               </div>
             )}
+            {!jobsLoading && !fetchingJobs && jobs.length > JOBS_PER_PAGE && (
+              <div className="px-6 py-4 border-t border-gray-400 flex items-center justify-between gap-3">
+                <p className="text-sm text-dark">
+                  Showing {(safeJobsPage - 1) * JOBS_PER_PAGE + 1}-
+                  {Math.min(safeJobsPage * JOBS_PER_PAGE, jobs.length)} of {jobs.length}
+                </p>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setJobsPage((p) => Math.max(1, p - 1))}
+                    disabled={safeJobsPage === 1}
+                    className="px-3 py-1.5 text-sm font-medium rounded-lg border border-gray-400 bg-white text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    Previous
+                  </button>
+                  <span className="text-sm text-dark min-w-18 text-center">
+                    Page {safeJobsPage} / {totalJobPages}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setJobsPage((p) => Math.min(totalJobPages, p + 1))}
+                    disabled={safeJobsPage === totalJobPages}
+                    className="px-3 py-1.5 text-sm font-medium rounded-lg border border-gray-400 bg-white text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+            )}
           </section>
         </div>
       </div>
+
+      {selectedJob && (() => {
+        const display = resolvedJob || selectedJob;
+        const href = resolvedJob?.resolved_url || resolvedJob?.apply_url || selectedJob.apply_url || selectedJob.source_url;
+        const posted = formatPostedAt(display.posted_at);
+        return (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40"
+            onClick={() => setSelectedJob(null)}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Job details"
+          >
+            <div
+              className="w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl bg-white border border-gray-400 shadow-xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="px-6 py-5 border-b border-gray-400 flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2 mb-1">
+                    <span className="inline-flex text-[11px] font-medium text-brand bg-brand-soft px-2 py-0.5 rounded-full">
+                      {selectedJob.source.charAt(0) + selectedJob.source.slice(1).toLowerCase()}
+                    </span>
+                    {display.employment_type && (
+                      <span className="inline-flex text-[11px] font-medium text-dark bg-light px-2 py-0.5 rounded-full">
+                        {contractLabels[display.employment_type] || display.employment_type}
+                      </span>
+                    )}
+                    {resolvingJob && (
+                      <span className="inline-flex text-[11px] font-medium text-dark bg-light px-2 py-0.5 rounded-full">
+                        Loading full job page...
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="text-xl font-semibold text-gray-900">{display.title}</h3>
+                  <p className="text-sm text-gray-600 mt-1">{display.company_name}</p>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-dark mt-2">
+                    {display.location && (
+                      <span className="inline-flex items-center gap-1">
+                        <Icon type="location_on" size="xs" />
+                        {display.location}
+                      </span>
+                    )}
+                    {posted && <span>Posted {posted}</span>}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedJob(null)}
+                  className="shrink-0 rounded-lg p-2 text-dark hover:bg-gray-100 hover:text-gray-900"
+                  aria-label="Close"
+                >
+                  <Icon type="close" size="sm" />
+                </button>
+              </div>
+              <div className="px-6 py-5 space-y-4">
+                {resolveError && (
+                  <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700">
+                    {resolveError}
+                  </div>
+                )}
+                <div>
+                  <p className="text-sm font-medium text-gray-900 mb-2">Job description</p>
+                  {display.description ? (
+                    <div
+                      className="text-sm text-gray-600 leading-relaxed [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-3 [&_li]:mb-1 [&_h1]:text-lg [&_h1]:font-semibold [&_h1]:mb-2 [&_h2]:text-base [&_h2]:font-semibold [&_h2]:mb-2 [&_h3]:font-semibold [&_h3]:mb-1 [&_strong]:font-semibold [&_a]:text-brand [&_a]:underline [&_br]:leading-relaxed"
+                      dangerouslySetInnerHTML={{ __html: formatJobDescriptionHtml(display.description) }}
+                    />
+                  ) : (
+                    <p className="text-sm text-gray-600 whitespace-pre-line leading-relaxed">
+                      {resolvingJob ? "Loading job details..." : "No description available for this posting."}
+                    </p>
+                  )}
+                </div>
+                {resolvedJob?.resolved_url && resolvedJob.resolved_url !== selectedJob.source_url && (
+                  <p className="text-xs text-dark break-all">
+                    Actual job page: <span className="text-gray-700">{resolvedJob.resolved_url}</span>
+                  </p>
+                )}
+              </div>
+              <div className="px-6 py-4 border-t border-gray-400 flex flex-col sm:flex-row gap-3 sm:justify-end">
+                <button
+                  type="button"
+                  onClick={() => setSelectedJob(null)}
+                  className="inline-flex items-center justify-center rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-800 hover:bg-gray-50"
+                >
+                  Close
+                </button>
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark"
+                >
+                  {resolvedJob ? "Open actual job page" : `View on ${selectedJob.source.charAt(0) + selectedJob.source.slice(1).toLowerCase()}`}
+                  <Icon type="open_in_new" size="xs" />
+                </a>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </DefaultLayout>
   );
 };
