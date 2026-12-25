@@ -1,89 +1,87 @@
 # Sprintly
 
-A comprehensive job board platform focused on the Sprintly region. This project is a monorepo containing two Next.js frontend applications (one for talents, one for employers), a NestJS backend, and shared UI libraries, managed with TurboRepo.
+An AI-assisted job application copilot. Upload your draft CV and cover letter once, fetch matching jobs from public job APIs (Arbeitnow, Remotive, Jobicy), tailor your documents per role, and be redirected to the company's official application portal.
 
-## 🚀 Tech Stack
+## Tech Stack
 
-### Frontends (`apps/talents` & `apps/employers`)
--   **Framework:** [Next.js 15](https://nextjs.org/) (React 19)
--   **Styling:** [Tailwind CSS v4](https://tailwindcss.com/)
--   **Language:** TypeScript
--   **Authentication:** NextAuth.js
--   **State/UI:** `@dnd-kit`, `chart.js`, `Headless UI`
--   **Utilities:** `axios`, `jspdf`, `i18next`
+### Frontend (`apps/frontend`)
+- **Framework:** [Next.js 15](https://nextjs.org/) (React 19, Pages Router)
+- **Styling:** [Tailwind CSS v4](https://tailwindcss.com/)
+- **Language:** TypeScript
+- **UI:** `@sprintly/ui` (shared workspace package)
+- **HTTP:** `axios`
 
-### Backend (`apps/server`)
--   **Framework:** [NestJS](https://nestjs.com/)
--   **Language:** TypeScript
--   **Database:** PostgreSQL (`pg`)
--   **Authentication:** Passport.js (JWT)
--   **Validation:** `class-validator`, `class-transformer`
--   **Email:** Nodemailer with MJML templates
+### Backend (`apps/backend`)
+- **Framework:** [NestJS](https://nestjs.com/)
+- **Language:** TypeScript
+- **Database:** PostgreSQL via Prisma (`@prisma/client` + `pg` adapter)
+- **Authentication:** JWT (`jsonwebtoken`) + `bcrypt`
+- **Validation:** `class-validator`, `class-transformer`
+- **Email:** Nodemailer with MJML templates
 
 ### Tools & DevOps
--   **Monorepo Manager:** [TurboRepo](https://turbo.build/)
--   **Package Manager:** [PNPM](https://pnpm.io/)
--   **Linting/Formatting:** ESLint, Prettier
+- **Monorepo Manager:** [TurboRepo](https://turbo.build/)
+- **Package Manager:** [PNPM](https://pnpm.io/)
+- **Linting/Formatting:** ESLint, Prettier
 
-## 📂 Project Structure
+## Project Structure
 
 ```text
 sprintly/
 ├── apps/
-│   ├── talents/     # Next.js web application for job seekers
-│   ├── employers/   # Next.js web application for job providers
-│   └── server/      # NestJS API server
+│   ├── frontend/    # Next.js web application (candidate-facing)
+│   └── backend/     # NestJS API server
 ├── packages/
 │   └── ui/          # Shared UI components
 ├── turbo.json       # TurboRepo configuration
 └── package.json     # Root dependencies and scripts
 ```
 
-## 🛠️ Getting Started
+## Getting Started
 
 ### Prerequisites
--   Node.js (LTS recommended)
--   PNPM (`npm i -g pnpm`)
--   PostgreSQL database
+- Node.js (LTS recommended)
+- PNPM (`npm i -g pnpm`)
+- PostgreSQL database
 
 ### Installation
 
-1.  Clone the repository:
-    ```bash
-    git clone <repository-url>
-    cd sprintly
-    ```
+1. Clone the repository:
+   ```bash
+   git clone <repository-url>
+   cd sprintly
+   ```
 
-2.  Install dependencies:
-    ```bash
-    pnpm install
-    ```
+2. Install dependencies:
+   ```bash
+   pnpm install
+   ```
 
-3.  Environment Setup:
-    -   Create `.env` files in `apps/talents`, `apps/employers` and `apps/server` based on their respective examples (if available) or required configurations.
+3. Environment Setup:
+   - Create `.env` files in `apps/frontend` and `apps/backend` based on their required configurations.
+   - Server expects at least: `DATABASE_URL`, `JWT_SECRET`, `EMAIL_USER`, `EMAIL_PASS`, `FRONTEND_URL`, `PORT` (optional, defaults to 4000).
+   - For live job postings, set the keyless public API URLs in `apps/backend/.env`:
+     `ARBEITNOW_API_URL`, `REMOTIVE_API_URL`, `JOBICY_API_URL` (see `apps/backend/.env` for defaults).
+   - Frontend expects: `NEXT_PUBLIC_API_URL` (e.g. `http://localhost:4000`).
 
 ### Running the Project
 
-To run the entire development environment (both frontends + backend) in parallel:
+To run the development environment (frontend + backend) in parallel:
 
 ```bash
 pnpm dev
 ```
 
-This command uses TurboRepo to start all applications in development mode.
-- `apps/talents` will run on port `3000`
-- `apps/employers` will run on port `3001`
-- `apps/server` will run on port `4000`
+- `apps/frontend` runs on port `3000`
+- `apps/backend` runs on port `4000`
 
 ### Build
-
-To build all apps and packages:
 
 ```bash
 pnpm build
 ```
 
-## 📜 Scripts
+## Scripts
 
 | Command | Description |
 | :--- | :--- |
@@ -93,6 +91,6 @@ pnpm build
 | `pnpm format` | Format code using Prettier |
 | `pnpm clean` | Clean `node_modules` |
 
-## 🔒 License
+## License
 
 This project is private and unlicensed.

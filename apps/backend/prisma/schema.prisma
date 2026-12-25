@@ -1,0 +1,163 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum DocumentType {
+  CV_DRAFT
+  COVER_LETTER_DRAFT
+  CV_TAILORED
+  COVER_LETTER_TAILORED
+}
+
+enum JobSource {
+  ARBEITNOW
+  REMOTIVE
+  JOBICY
+  ADZUNA
+  INDEED
+  XING
+  STEPSTONE
+  LINKEDIN
+  OTHER
+}
+
+enum ApplicationStatus {
+  SAVED
+  TAILORED
+  REDIRECTED
+  APPLIED
+  INTERVIEW
+  REJECTED
+  OFFER
+}
+
+model Candidate {
+  id              Int           @id @default(autoincrement())
+  email           String        @unique
+  password        String
+  first_name      String
+  last_name       String
+  phone_number    String?       @db.VarChar(30)
+  address_line_1  String?
+  address_line_2  String?
+  city            String?
+  country         String?
+  pin_code        String?       @db.VarChar(10)
+  headline        String?
+  cv              String?
+  cover_letter    String?
+  created_at      DateTime      @default(now())
+  updated_at      DateTime      @updatedAt
+
+  documents    Document[]
+  preference   JobPreference?
+  applications Application[]
+
+  @@map("job_seeker")
+}
+
+model JobPreference {
+  id                 Int         @id @default(autoincrement())
+  candidate_id       Int         @unique
+  desired_titles     String[]    @default([])
+  desired_locations  String[]    @default([])
+  remote_ok          Boolean     @default(true)
+  employment_types   String[]    @default([])
+  min_salary         Int?
+  salary_currency    String?     @db.VarChar(10)
+  keywords           String[]    @default([])
+  excluded_companies String[]    @default([])
+  sources            JobSource[] @default([])
+  created_at         DateTime    @default(now())
+  updated_at         DateTime    @updatedAt
+
+  candidate Candidate @relation(fields: [candidate_id], references: [id], onDelete: Cascade)
+
+  @@map("job_preference")
+}
+
+model Document {
+  id             Int          @id @default(autoincrement())
+  candidate_id   Int
+  type           DocumentType
+  file_name      String
+  file_url       String
+  mime_type      String?
+  extracted_text String?
+  job_listing_id Int?
+  created_at     DateTime     @default(now())
+  updated_at     DateTime     @updatedAt
+
+  candidate   Candidate   @relation(fields: [candidate_id], references: [id], onDelete: Cascade)
+  job_listing JobListing? @relation(fields: [job_listing_id], references: [id], onDelete: SetNull)
+
+  tailored_cv_applications            Application[] @relation("TailoredCV")
+  tailored_cover_letter_applications  Application[] @relation("TailoredCoverLetter")
+
+  @@map("document")
+}
+
+model JobListing {
+  id                 Int       @id @default(autoincrement())
+  source             JobSource
+  external_id        String?
+  source_url         String    @unique
+  title              String
+  company_name       String
+  company_website    String?
+  location           String?
+  description        String?
+  employment_type    String?
+  apply_url          String?
+  official_apply_url String?
+  posted_at          DateTime?
+  raw_payload        Json?
+  created_at         DateTime  @default(now())
+  updated_at         DateTime  @updatedAt
+
+  documents    Document[]
+  applications Application[]
+
+  @@unique([source, external_id])
+  @@index([source])
+  @@index([title])
+  @@map("job_listing")
+}
+
+model Application {
+  id                       Int               @id @default(autoincrement())
+  candidate_id             Int
+  job_listing_id           Int
+  status                   ApplicationStatus @default(SAVED)
+  tailored_cv_id           Int?
+  tailored_cover_letter_id Int?
+  redirected_at            DateTime?
+  applied_at               DateTime?
+  notes                    String?
+  created_at               DateTime          @default(now())
+  updated_at               DateTime          @updatedAt
+
+  candidate             Candidate  @relation(fields: [candidate_id], references: [id], onDelete: Cascade)
+  job_listing           JobListing @relation(fields: [job_listing_id], references: [id], onDelete: Cascade)
+  tailored_cv           Document?  @relation("TailoredCV", fields: [tailored_cv_id], references: [id], onDelete: SetNull)
+  tailored_cover_letter Document?  @relation("TailoredCoverLetter", fields: [tailored_cover_letter_id], references: [id], onDelete: SetNull)
+
+  @@unique([candidate_id, job_listing_id])
+  @@index([candidate_id])
+  @@index([status])
+  @@map("application")
+}
+
+model PasswordReset {
+  id         Int      @id @default(autoincrement())
+  email      String   @unique
+  token      String
+  expires_at DateTime
+
+  @@map("password_resets")
+}

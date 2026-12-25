@@ -1,5 +1,5 @@
 import { forwardRef, useState } from "react";
-import { Icon } from './icon';
+import { Icon } from "./icon";
 import Button from "./button";
 import {
   DropdownMenu,
@@ -60,7 +60,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
       value,
       ...props
     },
-    ref
+    ref,
   ) => {
     const [showPassword, setShowPassword] = useState(false);
     const handleSelectorChange = (direction: "up" | "down") => {
@@ -88,10 +88,10 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
 
     const isPasswordField = type === "password";
 
-
-
     return (
-      <div className={`flex flex-col gap-1.5 group/input ${disabled ? "cursor-not-allowed opacity-50" : ""}`}>
+      <div
+        className={`flex flex-col gap-1.5 group/input ${disabled ? "cursor-not-allowed opacity-50" : ""}`}
+      >
         <label
           className={`flex flex-col gap-1.5 ${disabled ? "pointer-events-none" : ""}`}
           htmlFor={id}
@@ -107,11 +107,13 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
             {required && <span className="text-red-200 ml-1">*</span>}
           </span>
           <div
-            className={`flex flex-row gap-2 items-center py-2 px-3 rounded-lg border border-gray-400 shadow-xs shadow-black/20 transition-colors ${error ? "border-red-200" : ""
-              } group-focus-within/input:!ring-[2px] group-focus-within/input:!ring-offset-2 ${error
+            className={`flex flex-row gap-2 items-center py-2 px-3 rounded-lg border border-gray-400 shadow-xs shadow-black/20 transition-colors ${
+              error ? "border-red-200" : ""
+            } group-focus-within/input:!ring-[2px] group-focus-within/input:!ring-offset-2 ${
+              error
                 ? "group-focus-within/input:!ring-red-200"
                 : "group-focus-within/input:!ring-blue-500"
-              } ${className || ""}`}
+            } ${className || ""}`}
           >
             {dropdown?.left && (
               <DropdownMenu>
@@ -148,8 +150,11 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
             )}
 
             <input
-              className={`border-none px-0.5 flex-1 w-full placeholder-gray-300 focus:outline-none focus:placeholder-gray-200 text-sm leading-none ${options ? "[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" : ""
-                }`}
+              className={`border-none px-0.5 flex-1 w-full text-dark placeholder-dark focus:outline-none focus:placeholder-dark text-sm leading-none ${
+                options
+                  ? "[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                  : ""
+              }`}
               id={id}
               name={id}
               ref={ref}
@@ -200,7 +205,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
                     type="button"
                     onClick={() => handleSelectorChange("up")}
                     tabIndex={-1}
-                    className="text-gray-400 hover:text-gray-100 active:text-green-100 transition-colors flex items-center justify-center h-3"
+                    className="text-dark hover:text-gray-100 active:text-green-100 transition-colors flex items-center justify-center h-3"
                   >
                     <Icon type="keyboard_arrow_up" className="text-[16px]" />
                   </button>
@@ -248,19 +253,14 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
 
           {(hint || error) && (
             <div className="flex flex-col gap-1 pt-0.5">
-              {hint && (
-                <span className="font-normal text-xs">
-                  {hint}
-                </span>
-              )}
+              {hint && <span className="font-normal text-xs">{hint}</span>}
               {error && <span className="text-red-200 text-xs">{error}</span>}
             </div>
           )}
         </label>
       </div>
     );
-  }
+  },
 );
 
 export { Input };
-
